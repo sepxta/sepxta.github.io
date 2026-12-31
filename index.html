@@ -19,18 +19,20 @@ button.sec{background:#2b323b;font-weight:500}
 form{display:flex;gap:8px;margin-top:12px}input{flex:1;min-width:0}
 #estado{min-height:1.5em;margin:14px 0}
 ul{list-style:none;padding:0;margin:0 0 12px}
-nav{display:flex;gap:8px;margin-bottom:12px}nav button{flex:1;background:#2b323b}#tipos{display:flex;gap:8px}#tipos button{flex:1;background:#2b323b}#tipos button[aria-pressed=true],nav button[aria-pressed=true]{background:#2f7df6}
+nav{display:flex;gap:8px;margin-bottom:12px}nav button{flex:1;padding:14px 6px;font-size:16px;background:#2b323b}#tipos{display:flex;gap:8px}#tipos button{flex:1;background:#2b323b}#tipos button[aria-pressed=true],nav button[aria-pressed=true]{background:#2f7df6}
 #visor{aspect-ratio:4/3!important}
 #ficha{background:#1f252c;border-radius:12px;padding:14px;margin:12px 0}#ficha b{font-size:21px;display:block;word-break:break-word}
 .bajo{color:#ffb454}#total{display:flex;justify-content:space-between;font-size:24px;font-weight:700;margin:12px 0}
 li .cant{display:flex;align-items:center;gap:10px;color:#f1f3f5!important}li .cant button{width:44px;height:44px;padding:0;background:#2b323b;font-size:20px}
 li small{display:block;color:#a9b3bf}
 #producto{display:grid;gap:12px;background:#1f252c;border-radius:12px;padding:14px}#producto label{display:grid;gap:6px}
+#efectivo{display:grid;gap:8px;margin-top:12px}#billetes{display:flex;gap:8px}#billetes button{flex:1;background:#2b323b;padding:12px 4px}
+#vuelto{font-size:24px;font-weight:700;min-height:1.3em}.anulada{opacity:.55;text-decoration:line-through}
 select{font:inherit;padding:14px;border-radius:10px;border:0;width:100%}h2{margin:0;font-size:20px}
 li{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2b323b}
 li span:first-child{word-break:break-all}li span:last-child{color:#a9b3bf;white-space:nowrap}
 </style></head><body><main>
-<nav><button id="mVender">Vender</button><button id="mInv">Inventario</button></nav>
+<nav><button id="mVender">Vender</button><button id="mInv">Inventario</button><button id="mVentas">Ventas</button></nav>
 <div id="visor"><video id="video" playsinline muted></video></div>
 <button id="iniciar" class="ancho">Activar cámara</button>
 <div id="estado" role="status"></div>
@@ -44,6 +46,7 @@ li span:first-child{word-break:break-all}li span:last-child{color:#a9b3bf;white-
   <label class="suelto">Nombre de la unidad<input id="pNombre" required maxlength="200" autocomplete="off" placeholder="Ej: Arroz 1 kg"></label>
   <label class="suelto">Precio por unidad ($)<input id="pPrecio" required type="number" inputmode="numeric" min="0" step="1"></label>
   <label><span id="pCantTxt"></span><input id="pCant" required type="number" inputmode="numeric" min="0" step="1"></label>
+  <label class="suelto">Avisar cuando queden (opcional)<input id="pMinimo" type="number" inputmode="numeric" min="0" step="1" placeholder="Ej: 10 unidades"></label>
   <button>Guardar</button><button type="button" id="pCancelar" class="sec">Cancelar</button>
 </form>
 <form id="manual"><input id="texto" aria-label="Nombre o código" placeholder="O busca por nombre o código" autocomplete="off"><button>Buscar</button></form>
@@ -53,11 +56,18 @@ li span:first-child{word-break:break-all}li span:last-child{color:#a9b3bf;white-
   <div id="cobro" hidden>
     <div id="total"><span>Total</span><span id="monto"></span></div>
     <select id="pago" aria-label="Forma de pago"><option>Efectivo</option><option>Débito</option><option>Crédito</option><option>Transferencia</option></select>
+    <div id="efectivo">
+      <label for="paga">¿Con cuánto paga? (opcional)</label>
+      <input id="paga" type="number" inputmode="numeric" min="0" step="1" placeholder="Ej: 10000">
+      <div id="billetes"></div><div id="vuelto" role="status"></div>
+    </div>
     <button id="cobrar" class="ancho">Registrar venta</button>
     <button id="vaciar" class="sec ancho">Vaciar</button>
   </div>
 </section>
+<button id="reponer" class="sec ancho" hidden></button>
 <ul id="inventario" hidden></ul>
+<ul id="ventas" hidden></ul>
 <button id="conectar" class="sec ancho">Conectar planilla</button>
 <form id="pegar" hidden><input id="url" aria-label="URL de la planilla" placeholder="O pega la URL aquí" autocomplete="off"><button>Guardar</button></form>
 </main>
@@ -69,8 +79,8 @@ const $=id=>document.getElementById(id);
 const leerDato=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
 const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const ES_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
-let destino=leerDato('destino',''), cola=leerDato('cola',[]), catalogo=leerDato('catalogo',[]), cajas=leerDato('cajas',[]), carro=leerDato('carro',[]);
-let modo='vender', conectando=false, enviando=false, activa=false, editando=null, esCaja=false, audio, ultimo='', visto=0, sincronizado=0;
+let destino=leerDato('destino',''), cola=leerDato('cola',[]), catalogo=leerDato('catalogo',[]), cajas=leerDato('cajas',[]), carro=leerDato('carro',[]), ventas=leerDato('ventas',[]);
+let modo='vender', conectando=false, enviando=false, activa=false, editando=null, esCaja=false, soloReponer=false, audio, ultimo='', visto=0, sincronizado=0;
 
 const estado=t=>$('estado').textContent=t;
 const pesos=n=>'$'+Math.round(n).toLocaleString('es-CL');
@@ -83,7 +93,8 @@ function productos(){
   for(const o of cola){
     if(o.accion==='venta')for(const i of o.items){const p=m.get(i.unidad||i.codigo);if(p)p.stock-=i.cantidad*(i.unidades||1)}
     if(o.accion==='producto'){const p=m.get(o.codigo);
-      m.set(o.codigo,{codigo:o.codigo,nombre:o.nombre,precio:o.precio,stock:(p?.stock||0)+o.cantidad})}
+      m.set(o.codigo,{minimo:o.minimo??p?.minimo??0,codigo:o.codigo,nombre:o.nombre,precio:o.precio,stock:(p?.stock||0)+o.cantidad})}
+    if(o.accion==='anular')for(const i of o.items){const p=m.get(i.unidad);if(p)p.stock+=i.cantidad*i.unidades}
     if(o.accion==='caja'){const p=m.get(o.unidad);if(p)p.stock+=o.unidades*o.cantidad;m.delete(o.codigo)}
   }
   return m;
@@ -99,6 +110,29 @@ function buscar(codigo){
   if(p)return {codigo,nombre:`${p.nombre} (caja x${c.unidades})`,precio:c.precio,stock:p.stock,unidad:c.unidad,unidades:c.unidades};
   return m.get(codigo);
 }
+const faltaStock=p=>p.stock<=0||p.minimo>0&&p.stock<=p.minimo;
+/** Ventas de la planilla más las que siguen pendientes de envío. */
+function listaVentas(){
+  const m=new Map([...ventas].reverse().map(v=>[v.id,{...v}]));
+  for(const o of cola){
+    if(o.accion==='venta'&&!m.has(o.uid))m.set(o.uid,{id:o.uid,fecha:o.fecha,pago:o.pago,anulada:false,
+      items:o.items.map(i=>({...i,unidad:i.unidad||i.codigo,unidades:i.unidades||1}))});
+    if(o.accion==='anular'&&m.has(o.venta))m.get(o.venta).anulada=true;
+  }
+  return [...m.values()].reverse();
+}
+const suma=items=>items.reduce((t,i)=>t+i.precio*i.cantidad,0);
+/** En efectivo se redondea a la decena: terminados en 1 a 5 bajan, 6 a 9 suben. */
+const redondear=n=>{const r=n%10;return r<=5?n-r:n+10-r};
+function pintarVuelto(){
+  const efectivo=$('pago').value==='Efectivo',total=redondear(suma(carro)),paga=Number($('paga').value);
+  $('efectivo').hidden=!efectivo;$('vuelto').className='';
+  $('billetes').replaceChildren(...[5000,10000,20000].map(b=>{const x=el('button',pesos(b));
+    x.onclick=()=>{$('paga').value=b;pintarVuelto()};return x}));
+  if(!paga){$('vuelto').textContent=total!==suma(carro)?`En efectivo: ${pesos(total)}`:'';return}
+  $('vuelto').textContent=paga<total?`Faltan ${pesos(total-paga)}`:`Vuelto: ${pesos(paga-total)}`;
+  if(paga<total)$('vuelto').className='bajo';
+}
 function digito(d){let s=0;[...d].reverse().forEach((n,i)=>s+=n*(i%2?1:3));return String((10-s%10)%10)}
 const esItf14=c=>/^\d{14}$/.test(c)&&digito(c.slice(0,13))===c[13];
 /** Un código de caja ITF-14 lleva adentro el EAN-13 de la unidad. */
@@ -109,10 +143,14 @@ function textoStock(p){
   return `Stock: ${p.stock} unidades (${n} ${n===1?'caja':'cajas'}${r?` y ${r} ${r===1?'suelta':'sueltas'}`:''})`;
 }
 function pintar(){
-  const m=productos(), vender=modo==='vender';
-  $('mVender').setAttribute('aria-pressed',vender);$('mInv').setAttribute('aria-pressed',!vender);
-  $('producto').hidden=!editando;$('manual').hidden=$('halladas').hidden=!!editando;
-  $('venta').hidden=!vender||!!editando;$('inventario').hidden=vender||!!editando;
+  const m=productos(), vender=modo==='vender', inv=modo==='inventario', faltan=[...m.values()].filter(faltaStock);
+  $('mVender').setAttribute('aria-pressed',vender);$('mInv').setAttribute('aria-pressed',inv);$('mVentas').setAttribute('aria-pressed',modo==='ventas');
+  $('mInv').textContent='Inventario'+(faltan.length?` (${faltan.length})`:'');
+  $('visor').hidden=modo==='ventas'&&!conectando;$('iniciar').hidden=activa||$('visor').hidden;
+  $('producto').hidden=!editando;$('manual').hidden=$('halladas').hidden=!!editando||modo==='ventas';
+  $('venta').hidden=!vender||!!editando;$('inventario').hidden=!inv||!!editando;$('ventas').hidden=modo!=='ventas';
+  if(!faltan.length)soloReponer=false;$('reponer').hidden=!inv||!!editando||!faltan.length;
+  $('reponer').textContent=soloReponer?'Ver todo el inventario':`⚠ Por reponer: ${faltan.length}`;
   const pedido={};carro.forEach(i=>{const u=i.unidad||i.codigo;pedido[u]=(pedido[u]||0)+i.cantidad*(i.unidades||1)});
   $('lista').replaceChildren(...carro.map(i=>{
     const u=i.unidad||i.codigo,p=m.get(u),li=el('li'),a=el('div',i.nombre),c=el('div',null,'cant');
@@ -123,14 +161,21 @@ function pintar(){
     menos.onclick=()=>{if(--i.cantidad<1)carro=carro.filter(x=>x!==i);guardar('carro',carro);pintar()};
     mas.onclick=()=>{i.cantidad++;guardar('carro',carro);pintar()};
     c.append(menos,el('span',i.cantidad),mas);li.append(a,c);return li}));
-  $('cobro').hidden=!carro.length;$('monto').textContent=pesos(carro.reduce((t,i)=>t+i.precio*i.cantidad,0));
+  $('cobro').hidden=!carro.length;$('monto').textContent=pesos(suma(carro));pintarVuelto();
   const porUnidad=[...listaCajas().values()];
   const filaInv=(codigo,titulo,detalle,bajo)=>{const li=el('li'),a=el('div',titulo),b=el('button','Editar','sec');
     a.append(el('small',detalle,bajo?'bajo':''));b.onclick=()=>abrirProducto(codigo);li.append(a,b);return li};
-  $('inventario').replaceChildren(...[...m.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).flatMap(p=>{
+  $('inventario').replaceChildren(...(soloReponer?faltan:[...m.values()]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).flatMap(p=>{
     const cs=porUnidad.filter(c=>c.unidad===p.codigo);
-    return [filaInv(p.codigo,p.nombre,`${pesos(p.precio)} · ${textoStock({...p,unidades:cs[0]?.unidades})}`,p.stock<=0),
+    return [filaInv(p.codigo,p.nombre,`${pesos(p.precio)} · ${textoStock({...p,unidades:cs[0]?.unidades})}`+(p.minimo?` · Mínimo: ${p.minimo}`:''),faltaStock(p)),
       ...cs.map(c=>filaInv(c.codigo,`↳ Caja de ${c.unidades}`,pesos(c.precio)))]}));
+  const lv=listaVentas();
+  $('ventas').replaceChildren(...lv.length?lv.map(v=>{
+    const li=el('li'),a=el('div'),b=el('button','Anular','sec');
+    a.append(el('div',`${pesos(suma(v.items))} · ${v.pago}`,v.anulada?'anulada':''),
+      el('small',new Date(v.fecha).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})),
+      ...v.items.map(i=>el('small',`${i.cantidad} × ${i.nombre}`)));
+    b.onclick=()=>anular(v);li.append(a,v.anulada?el('span','Anulada'):b);return li}):[el('li','Todavía no hay ventas.')]);
   $('conectar').hidden=!!editando;
   $('conectar').textContent=conectando?'Cancelar':destino?'Cambiar planilla':'Conectar planilla';
   $('pegar').hidden=!conectando;
@@ -138,7 +183,8 @@ function pintar(){
 function ficha(p){
   $('ficha').hidden=!p;if(!p)return;
   $('fNombre').textContent=p.nombre;$('fDatos').textContent=`${pesos(p.precio)} · ${textoStock(p)}`;
-  $('fDatos').className=p.stock<=0?'bajo':'';
+  const base=p.unidad?productos().get(p.unidad):p,falta=base&&faltaStock(base);
+  $('fDatos').className=falta?'bajo':'';if(falta)$('fDatos').textContent+=p.stock<=0?' · Sin stock':' · Queda poco';
 }
 async function pedir(datos){
   // text/plain evita la consulta previa CORS, que Apps Script no responde
@@ -151,6 +197,7 @@ async function pedir(datos){
 function recibirCatalogo(d){
   catalogo=d.productos;guardar('catalogo',catalogo);
   if(d.cajas){cajas=d.cajas;guardar('cajas',cajas)}
+  if(d.ventas){ventas=d.ventas;guardar('ventas',ventas)}
 }
 async function enviar(){
   if(enviando||!destino)return;
@@ -180,12 +227,13 @@ function aviso(){
 function conectarA(t){
   t=t.trim();
   if(!ES_URL.test(t)){estado('Ese no es el QR de la planilla. La URL debe terminar en /exec.');return}
-  if(t!==destino){recibirCatalogo({productos:[],cajas:[]});sincronizado=0}
+  if(t!==destino){recibirCatalogo({productos:[],cajas:[],ventas:[]});sincronizado=0}
   destino=t;guardar('destino',t);conectando=false;aviso();estado('Planilla conectada. Ya puedes escanear.');pintar();enviar();
 }
 function recibir(codigo){
   if(conectando)return conectarA(codigo);
   if(ES_URL.test(codigo)){if(!destino)conectarA(codigo);return}
+  if(modo==='ventas')return;
   if(editando){if(esCaja&&codigo!==editando)fijarUnidad(codigo);return}
   if(!destino)return estado('Primero conecta tu planilla.');
   aviso();
@@ -213,6 +261,7 @@ function abrirProducto(codigo){
   $('cUnidad').replaceChildren(vacio,...ops);$('cUnidad').value=caja?.unidad??(m.has(dentro)?dentro:'');
   $('cUnidades').value=caja?.unidades??'';$('cPrecio').value=caja?.precio??(p&&!caja?p.precio:'');
   $('pNombre').value=caja?'':p?.nombre??'';$('pPrecio').value=caja?'':p?.precio??'';
+  $('pMinimo').value=!caja&&p?.minimo||'';
   $('producto').dataset.stock=p&&!caja?p.stock:'';
   elegirTipo(!!caja||(!p&&!!dentro));pintar();
   if(!p&&dentro)estado(m.has(dentro)?'Caja reconocida: revisa que el producto sea el correcto.':'Parece una caja. Ahora escanea una unidad de adentro.');
@@ -237,7 +286,7 @@ function elegirTipo(caja){
 function campos(){
   const crear=esCaja&&$('cUnidad').value&&!productos().has($('cUnidad').value);
   const ver=(sel,si)=>document.querySelectorAll('#producto '+sel).forEach(l=>{l.hidden=!si;l.querySelectorAll('input,select').forEach(i=>{i.disabled=!si;i.required=si})});
-  ver('.caja',esCaja);ver('.suelto',!esCaja||crear);
+  ver('.caja',esCaja);ver('.suelto',!esCaja||crear);$('pMinimo').required=false;
 }
 $('tUnidad').onclick=()=>elegirTipo(false);$('tCaja').onclick=()=>{elegirTipo(true);if(!$('cUnidad').value)estado('Ahora escanea una unidad de adentro, o elígela en la lista.')};$('cUnidad').onchange=campos;
 const cerrarProducto=()=>{editando=null;ficha();pintar()};
@@ -248,9 +297,9 @@ $('producto').onsubmit=e=>{
   const crear=!$('pNombre').disabled;if(crear&&!nombre)return;
   if(esCaja){
     const unidad=$('cUnidad').value;if(!unidad)return;
-    if(crear)anotar({accion:'producto',codigo:unidad,nombre,precio:Number($('pPrecio').value),cantidad:0});
+    if(crear)anotar({accion:'producto',codigo:unidad,nombre,precio:Number($('pPrecio').value),minimo:Number($('pMinimo').value),cantidad:0});
     anotar({accion:'caja',codigo,unidad,unidades:Number($('cUnidades').value),precio:Number($('cPrecio').value),cantidad});
-  }else anotar({accion:'producto',codigo,nombre,precio:Number($('pPrecio').value),cantidad});
+  }else anotar({accion:'producto',codigo,nombre,precio:Number($('pPrecio').value),minimo:Number($('pMinimo').value),cantidad});
   guardar('cola',cola);document.activeElement?.blur();cerrarProducto();const p=buscar(codigo);
   carro=carro.map(i=>{const x=buscar(i.codigo);
     return x?{codigo:x.codigo,nombre:x.nombre,precio:x.precio,cantidad:i.cantidad,...(x.unidades&&{unidad:x.unidad,unidades:x.unidades})}:i});
@@ -259,14 +308,28 @@ $('producto').onsubmit=e=>{
   estado('Guardando…');enviar();
 };
 $('cobrar').onclick=()=>{
-  const total=carro.reduce((t,i)=>t+i.precio*i.cantidad,0);
-  if(!confirm(`¿Registrar venta por ${pesos(total)} (${$('pago').value})?`))return;
-  cola.push({accion:'venta',uid:nuevoId(),fecha:new Date().toISOString(),pago:$('pago').value,items:carro});guardar('cola',cola);
-  carro=[];guardar('carro',carro);ficha();pintar();estado('Guardando venta…');enviar();
+  const pago=$('pago').value,efectivo=pago==='Efectivo',exacto=suma(carro),total=efectivo?redondear(exacto):exacto;
+  const paga=efectivo?Number($('paga').value):0;
+  if(paga&&paga<total)return estado(`Faltan ${pesos(total-paga)} para completar el pago.`);
+  if(!confirm(`¿Registrar venta por ${pesos(total)} (${pago})?`+(paga?`\nVuelto: ${pesos(paga-total)}`:'')))return;
+  cola.push({accion:'venta',uid:nuevoId(),fecha:new Date().toISOString(),pago,items:carro});guardar('cola',cola);
+  carro=[];guardar('carro',carro);$('paga').value='';ficha();
+  if(paga){$('ficha').hidden=false;$('fNombre').textContent=`Vuelto: ${pesos(paga-total)}`;
+    $('fDatos').textContent=`Total ${pesos(total)} · Pagó con ${pesos(paga)}`;$('fDatos').className=''}
+  pintar();estado('Guardando venta…');enviar();
 };
+$('pago').onchange=pintarVuelto;$('paga').oninput=pintarVuelto;
+function anular(v){
+  if(!confirm(`¿Anular la venta de ${pesos(suma(v.items))}? Los productos vuelven al stock.`))return;
+  cola.push({accion:'anular',uid:nuevoId(),fecha:new Date().toISOString(),venta:v.id,items:v.items});guardar('cola',cola);
+  pintar();estado('Anulando…');enviar();
+}
+$('reponer').onclick=()=>{soloReponer=!soloReponer;pintar()};
 $('vaciar').onclick=()=>{if(confirm('¿Vaciar esta venta?')){carro=[];guardar('carro',carro);ficha();pintar();estado('')}};
-const cambiar=m=>{modo=m;editando=null;ultimo='';ficha();estado(m==='vender'?'Escanea para vender':'Escanea para ver, crear o sumar stock');pintar()};
-$('mVender').onclick=()=>cambiar('vender');$('mInv').onclick=()=>cambiar('inventario');
+const cambiar=m=>{modo=m;editando=null;ultimo='';soloReponer=false;ficha();
+  estado({vender:'Escanea para vender',inventario:'Escanea para ver, crear o sumar stock',ventas:'Últimas 20 ventas'}[m]);pintar();
+  if(activa)$('video').play().catch(()=>{})};
+$('mVender').onclick=()=>cambiar('vender');$('mInv').onclick=()=>cambiar('inventario');$('mVentas').onclick=()=>cambiar('ventas');
 
 /** Búsqueda por nombre: sirve para cajas con el código mal impreso o borrado. */
 const simple=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
