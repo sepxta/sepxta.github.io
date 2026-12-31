@@ -1,6 +1,6 @@
 // Guarda la app en el celular para que abra sin internet. Sube el número al cambiar archivos.
-const CACHE = 'escaner-v7';
-const ARCHIVOS = ['./', 'index.html', 'lector.js', 'zxing_reader.wasm', 'manifest.webmanifest', 'icono-192.png'];
+const CACHE = 'escaner-v8';
+const ARCHIVOS = ['./', 'index.html', 'lector.js', 'nube.js', 'config.js', 'excel.js', 'zxing_reader.wasm', 'manifest.webmanifest', 'icono-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });

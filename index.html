@@ -25,7 +25,8 @@ nav{display:flex;gap:8px;margin-bottom:12px}nav button{flex:1;padding:14px 6px;f
 .bajo{color:#ffb454}#total{display:flex;justify-content:space-between;font-size:24px;font-weight:700;margin:12px 0}
 li .cant{display:flex;align-items:center;gap:10px;color:#f1f3f5!important}li .cant button{width:44px;height:44px;padding:0;background:#2b323b;font-size:20px}
 li small{display:block;color:#a9b3bf}
-#producto{display:grid;gap:12px;background:#1f252c;border-radius:12px;padding:14px}#producto label{display:grid;gap:6px}
+#acceso{max-width:420px;margin:8vh auto;padding:20px}#acceso p{margin:0;color:#a9b3bf}
+#producto,#acceso{display:grid;gap:12px;background:#1f252c;border-radius:12px;padding:14px}#producto label,#acceso label{display:grid;gap:6px}
 #efectivo{display:grid;gap:8px;margin-top:12px}#billetes{display:flex;gap:8px}#billetes button{flex:1;background:#2b323b;padding:12px 4px}
 #vuelto{font-size:24px;font-weight:700;min-height:1.3em}.anulada{opacity:.55;text-decoration:line-through}
 select{font:inherit;padding:14px;border-radius:10px;border:0;width:100%}h2{margin:0;font-size:20px}
@@ -39,12 +40,15 @@ li>.foto+div{flex:1;min-width:0}#ficha{display:flex;gap:14px;align-items:center}
 #pArchivo{position:absolute;opacity:0;width:1px;height:1px;padding:0}
 main{display:flex;flex-direction:column}main>*{flex:none}#der,#izq{display:contents}
 nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#producto{order:5}#manual{order:6}#halladas{order:7}#venta{order:8}
-#reponer,#inventario,#negocio,#ventas{order:9}#conectar,#pegar{order:10}
+#reponer,#traspasar,#inventario,#resumen,#ventas,#negocio,#respaldo{order:9}
+#resumen{background:#1f252c;border-radius:12px;padding:14px;margin-bottom:8px}#resumen label{display:flex;gap:10px;align-items:center}
+#resumen input{color-scheme:dark;background:#2b323b;color:#fff}#totales div{display:flex;justify-content:space-between;padding:6px 0}#totales .t{font-size:22px;font-weight:700}
+button.peligro{background:#5a2323}
 #tarjetas,#autoImp{display:none}#comprobante{display:none}
 #ventas .acc{display:flex;gap:8px;align-items:center}
 @media(min-width:900px){
   main{display:grid;grid-template-columns:1fr 380px;gap:0 28px;max-width:1280px;align-items:start}
-  nav,#conectar,#pegar{grid-column:1/-1}nav{max-width:480px}
+  nav{grid-column:1/-1}nav{max-width:480px}
   #izq{display:block;grid-column:1;grid-row:2}#der{display:block;grid-column:2;grid-row:2;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
   #visor,#iniciar,#halladas{display:none!important}#manual{margin-top:0}#estado{margin-top:0}
   #tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px}
@@ -64,7 +68,15 @@ nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#prod
   #comprobante .t{font-size:17px;font-weight:700}
 }
 @page{margin:4mm}
-</style></head><body><main>
+</style></head><body>
+<form id="acceso" hidden>
+  <h2>Entrar</h2><p>Se pide una sola vez en este equipo.</p>
+  <label>Correo<input id="aCorreo" type="email" autocomplete="username" required></label>
+  <label>Contraseña<input id="aClave" type="password" autocomplete="current-password" required></label>
+  <button>Entrar</button><button type="button" id="aOlvido" class="sec">Olvidé la contraseña</button>
+  <div id="aEstado" role="status"></div>
+</form>
+<main>
 <nav><button id="mVender">Vender</button><button id="mInv">Inventario</button><button id="mVentas">Ventas</button></nav>
 <div id="der">
 <div id="visor"><video id="video" playsinline muted></video></div>
@@ -100,47 +112,55 @@ nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#prod
   <label class="suelto">Precio por unidad ($)<input id="pPrecio" required type="number" inputmode="numeric" min="0" step="1"></label>
   <label><span id="pCantTxt"></span><input id="pCant" required type="number" inputmode="numeric" min="0" step="1"></label>
   <label class="suelto">Avisar cuando queden (opcional)<input id="pMinimo" type="number" inputmode="numeric" min="0" step="1" placeholder="Ej: 10 unidades"></label>
+  <label class="existe">Corregir stock a (opcional, reemplaza el actual)<input id="pFijar" type="number" inputmode="numeric" min="0" step="1"></label>
   <button>Guardar</button><button type="button" id="pCancelar" class="sec">Cancelar</button>
+  <button type="button" id="pEliminar" class="peligro">Eliminar</button>
 </form>
 <form id="manual"><input id="texto" aria-label="Nombre o código" placeholder="O busca por nombre o código" autocomplete="off"><button>Buscar</button></form>
 <ul id="halladas"></ul>
 <div id="tarjetas"></div>
 
 <button id="reponer" class="sec ancho" hidden></button>
+<button id="traspasar" class="ancho" hidden>Traer mis datos desde la planilla</button>
 <ul id="inventario" hidden></ul>
-<button id="negocio" class="sec ancho" hidden></button>
+<div id="resumen" hidden><label>Día <input id="dia" type="date" required></label><div id="totales"></div></div>
 <ul id="ventas" hidden></ul>
+<button id="negocio" class="sec ancho" hidden></button>
+<button id="respaldo" class="sec ancho" hidden>Descargar respaldo en Excel</button>
 </div>
-<button id="conectar" class="sec ancho">Conectar planilla</button>
-<form id="pegar" hidden><input id="url" aria-label="URL de la planilla" placeholder="O pega la URL aquí" autocomplete="off"><button>Guardar</button></form>
 </main>
 <div id="comprobante"></div>
 <script type="module">
+import * as nube from './nube.js';
+import {libro} from './excel.js';
 import {BarcodeDetector, setZXingModuleOverrides} from './lector.js';
 setZXingModuleOverrides({locateFile:f=>new URL('./'+f,location.href).href});
 
 const $=id=>document.getElementById(id);
 const leerDato=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
 const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const ES_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
-let destino=leerDato('destino',''), cola=leerDato('cola',[]), catalogo=leerDato('catalogo',[]), cajas=leerDato('cajas',[]), carro=leerDato('carro',[]), ventas=leerDato('ventas',[]);
-let modo='vender', conectando=false, enviando=false, activa=false, editando=null, esCaja=false, soloReponer=false, audio, ultimo='', visto=0, sincronizado=0;
+const ES_PLANILLA=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+let cola=leerDato('nCola',[]), catalogo=leerDato('nCatalogo',[]), cajas=leerDato('nCajas',[]), carro=leerDato('carro',[]), ventas=[];
+let modo='vender', enviando=false, activa=false, editando=null, esCaja=false, soloReponer=false, audio, ultimo='', visto=0, sincronizado=false;
+// undefined: revisando la sesión guardada · null: hay que entrar
+let usuario=leerDato('sesion',false)?undefined:null, diaElegido=null;
 
 const pc=matchMedia('(min-width:900px)');
 /** En el PC el cursor queda en el buscador, listo para escribir o usar una pistola lectora. */
-const enfocar=()=>{if(pc.matches&&!editando&&!conectando&&modo!=='ventas')$('texto').focus()};
+const enfocar=()=>{if(pc.matches&&!editando&&usuario!==null&&modo!=='ventas')$('texto').focus()};
 const estado=t=>$('estado').textContent=t;
 const pesos=n=>'$'+Math.round(n).toLocaleString('es-CL');
 const nuevoId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 
-/** Catálogo de la planilla más lo que todavía está pendiente de envío. */
+/** Catálogo de la base de datos más lo que todavía está pendiente de envío. */
 function productos(){
   const m=new Map(catalogo.map(p=>[p.codigo,{...p}]));
   for(const o of cola){
     if(o.accion==='venta')for(const i of o.items){const p=m.get(i.unidad||i.codigo);if(p)p.stock-=i.cantidad*(i.unidades||1)}
     if(o.accion==='producto'){const p=m.get(o.codigo);
-      m.set(o.codigo,{minimo:o.minimo??p?.minimo??0,codigo:o.codigo,nombre:o.nombre,precio:o.precio,stock:(p?.stock||0)+o.cantidad})}
+      m.set(o.codigo,{minimo:o.minimo??p?.minimo??0,codigo:o.codigo,nombre:o.nombre,precio:o.precio,stock:o.fijar??(p?.stock||0)+o.cantidad})}
+    if(o.accion==='eliminar'&&!o.esCaja)m.delete(o.codigo)
     if(o.accion==='anular')for(const i of o.items){const p=m.get(i.unidad);if(p)p.stock+=i.cantidad*i.unidades}
     if(o.accion==='caja'){const p=m.get(o.unidad);if(p)p.stock+=o.unidades*o.cantidad;m.delete(o.codigo)}
   }
@@ -148,7 +168,10 @@ function productos(){
 }
 function listaCajas(){
   const m=new Map(cajas.map(c=>[c.codigo,c]));
-  for(const o of cola)if(o.accion==='caja')m.set(o.codigo,{codigo:o.codigo,unidad:o.unidad,unidades:o.unidades,precio:o.precio});
+  for(const o of cola){
+    if(o.accion==='caja')m.set(o.codigo,{codigo:o.codigo,unidad:o.unidad,unidades:o.unidades,precio:o.precio});
+    if(o.accion==='eliminar')[o.codigo,...o.cajas||[]].forEach(c=>m.delete(c));
+  }
   return m;
 }
 /** Busca un código: puede ser una unidad o una caja. El stock siempre está en unidades. */
@@ -158,7 +181,8 @@ function buscar(codigo){
   return m.get(codigo);
 }
 /* ---- Fotos: quedan en el equipo (IndexedDB) y se bajan solo las nuevas ---- */
-const fotos=new Map();let versiones=leerDato('versiones',{}), bajando=false, fotoNueva;
+const fotos=new Map();const versiones=()=>Object.fromEntries(catalogo.filter(p=>p.foto).map(p=>[p.codigo,p.foto]));
+let bajando=false, fotoNueva;
 const almacen=new Promise(ok=>{try{const r=indexedDB.open('escaner',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('fotos',{keyPath:'codigo'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
 async function enAlmacen(f){const b=await almacen;if(b)try{f(b.transaction('fotos','readwrite').objectStore('fotos'))}catch{}}
@@ -168,14 +192,14 @@ function ponerFoto(codigo,version,src){
 }
 enAlmacen(a=>{const r=a.getAll();r.onsuccess=()=>{r.result.forEach(f=>{if(!fotos.has(f.codigo))fotos.set(f.codigo,f)});pintar()}});
 async function bajarFotos(){
-  if(bajando)return;bajando=true;
+  if(bajando||!usuario||!sincronizado)return;bajando=true;
   try{
-    const pendiente=new Set(cola.filter(o=>o.accion==='foto').map(o=>o.codigo));
-    for(const c of [...fotos.keys()])if(!versiones[c]&&!pendiente.has(c))ponerFoto(c);
-    const faltan=Object.keys(versiones).filter(c=>fotos.get(c)?.version!==versiones[c]&&!pendiente.has(c));
+    const v=versiones(),pendiente=new Set(cola.filter(o=>o.accion==='foto').map(o=>o.codigo));
+    for(const c of [...fotos.keys()])if(!v[c]&&!pendiente.has(c))ponerFoto(c);
+    const faltan=Object.keys(v).filter(c=>fotos.get(c)?.version!==v[c]&&!pendiente.has(c));
     for(let i=0;i<faltan.length;i+=20){
-      const d=await pedir({accion:'fotos',codigos:faltan.slice(i,i+20)});
-      d.fotos.forEach(f=>{if(/^data:image\/jpeg;base64,/.test(f.foto))ponerFoto(f.codigo,f.version,f.foto)});pintar();
+      const d=await nube.leerFotos(faltan.slice(i,i+20));
+      d.forEach(f=>{if(/^data:image\/jpeg;base64,/.test(f.foto))ponerFoto(f.codigo,f.version,f.foto)});pintar();
     }
   }catch{/* se reintenta en la próxima sincronización */}
   bajando=false;
@@ -184,16 +208,16 @@ function verFoto(codigo,nombre,src=fotos.get(codigo)?.src){
   if(!src)return el('span',(nombre||'?').trim()[0]?.toUpperCase()||'?','foto');
   const i=el('img',null,'foto');i.src=src;i.alt='';return i;
 }
-/** Recorta al centro y reduce hasta que quepa en una celda de la planilla. */
+/** Recorta al centro y reduce para que cargue rápido. */
 async function reducir(archivo){
   const i=new Image(),u=URL.createObjectURL(archivo);
   try{
     i.src=u;await i.decode();
     const l=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');
-    for(const [t,q] of [[320,.75],[320,.55],[240,.55],[160,.5]]){
+    for(const [t,q] of [[480,.78],[480,.6],[320,.6],[240,.5]]){
       c.width=c.height=t;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,t,t);x.imageSmoothingQuality='high';
       x.drawImage(i,(i.naturalWidth-l)/2,(i.naturalHeight-l)/2,l,l,0,0,t,t);
-      const s=c.toDataURL('image/jpeg',q);if(s.length<45000)return s;
+      const s=c.toDataURL('image/jpeg',q);if(s.length<120000)return s;
     }
     throw 0;
   }finally{URL.revokeObjectURL(u)}
@@ -203,15 +227,27 @@ function vistaFoto(){
   $('pVista').replaceChildren(verFoto('',$('pNombre').value,src||null));$('pQuitar').hidden=!src;
 }
 const faltaStock=p=>p.stock<=0||p.minimo>0&&p.stock<=p.minimo;
-/** Ventas de la planilla más las que siguen pendientes de envío. */
+const inicio=d=>{const [a,m,x]=d.split('-').map(Number);return new Date(a,m-1,x)};
+const comoDia=f=>`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`;
+const diaVisto=()=>diaElegido||comoDia(new Date());
+/** Ventas del día elegido más las que siguen pendientes de envío. */
 function listaVentas(){
-  const m=new Map([...ventas].reverse().map(v=>[v.id,{...v}]));
+  const m=new Map([...ventas].reverse().map(v=>[v.id,{...v}])),dia=diaVisto();
   for(const o of cola){
-    if(o.accion==='venta'&&!m.has(o.uid))m.set(o.uid,{id:o.uid,fecha:o.fecha,pago:o.pago,anulada:false,
+    if(o.accion==='venta'&&!m.has(o.uid)&&comoDia(new Date(o.fecha))===dia)m.set(o.uid,{id:o.uid,fecha:o.fecha,pago:o.pago,paga:o.paga,anulada:false,
       items:o.items.map(i=>({...i,unidad:i.unidad||i.codigo,unidades:i.unidades||1}))});
     if(o.accion==='anular'&&m.has(o.venta))m.get(o.venta).anulada=true;
   }
   return [...m.values()].reverse();
+}
+/** Lo que entró de verdad: en efectivo se cobra redondeado. */
+const cobrado=v=>v.pago==='Efectivo'?redondear(suma(v.items)):suma(v.items);
+function pintarResumen(lv){
+  const buenas=lv.filter(v=>!v.anulada),t={};buenas.forEach(v=>t[v.pago]=(t[v.pago]||0)+cobrado(v));
+  const fila=(a,b,c)=>{const d=el('div',null,c);d.append(el('span',a),el('span',b));return d};
+  $('dia').value=diaVisto();
+  $('totales').replaceChildren(fila(`Total (${buenas.length} ${buenas.length===1?'venta':'ventas'})`,pesos(Object.values(t).reduce((a,b)=>a+b,0)),'t'),
+    ...Object.entries(t).map(([k,v])=>fila(k,pesos(v))));
 }
 const suma=items=>items.reduce((t,i)=>t+i.precio*i.cantidad,0);
 /** En efectivo se redondea a la decena: terminados en 1 a 5 bajan, 6 a 9 suben. */
@@ -238,7 +274,7 @@ function pintar(){
   const m=productos(), vender=modo==='vender', inv=modo==='inventario', faltan=[...m.values()].filter(faltaStock);
   $('mVender').setAttribute('aria-pressed',vender);$('mInv').setAttribute('aria-pressed',inv);$('mVentas').setAttribute('aria-pressed',modo==='ventas');
   $('mInv').textContent='Inventario'+(faltan.length?` (${faltan.length})`:'');
-  $('visor').hidden=modo==='ventas'&&!conectando;$('iniciar').hidden=activa||$('visor').hidden;
+  $('visor').hidden=modo==='ventas';$('iniciar').hidden=activa||$('visor').hidden;
   $('producto').hidden=!editando;$('manual').hidden=$('halladas').hidden=!!editando||modo==='ventas';
   $('venta').hidden=!vender||!!editando;$('inventario').hidden=!inv||!!editando;$('ventas').hidden=modo!=='ventas';
   if(!faltan.length)soloReponer=false;$('reponer').hidden=!inv||!!editando||!faltan.length;
@@ -263,20 +299,18 @@ function pintar(){
       ...cs.map(c=>filaInv(c.codigo,`↳ Caja de ${c.unidades}`,pesos(c.precio)))]}));
   $('negocio').hidden=modo!=='ventas'||!pc.matches;$('negocio').textContent='Nombre en el comprobante: '+(leerDato('negocio','')||'sin definir');
   $('tarjetas').hidden=!vender||!!editando;pintarTarjetas();
-  const lv=listaVentas();
+  $('traspasar').hidden=!inv||!!editando||!sincronizado||m.size>0;
+  const lv=listaVentas();$('resumen').hidden=$('respaldo').hidden=modo!=='ventas';pintarResumen(lv);
   $('ventas').replaceChildren(...lv.length?lv.map(v=>{
     const li=el('li'),a=el('div'),b=el('button','Anular','sec');
-    a.append(el('div',`${pesos(suma(v.items))} · ${v.pago}`,v.anulada?'anulada':''),
+    a.append(el('div',`${pesos(cobrado(v))} · ${v.pago}`,v.anulada?'anulada':''),
       el('small',new Date(v.fecha).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})),
       ...v.items.map(i=>el('small',`${i.cantidad} × ${i.nombre}`)));
     b.onclick=()=>anular(v);
     if(v.anulada)li.append(a,el('span','Anulada'));
     else{const acc=el('div',null,'acc');if(pc.matches){const i=el('button','Imprimir','sec');i.onclick=()=>imprimir(v);acc.append(i)}acc.append(b);li.append(a,acc)}
-    return li}):[el('li','Todavía no hay ventas.')]);
-  // Conectada, el botón no se muestra para no desconectarla por error
-  $('conectar').hidden=!!editando||!!destino&&!conectando;
-  $('conectar').textContent=conectando?'Cancelar':'Conectar planilla';
-  $('pegar').hidden=!conectando;
+    return li}):[el('li','No hay ventas este día.')]);
+  $('acceso').hidden=usuario!==null;document.querySelector('main').hidden=usuario===null;
 }
 function ficha(p){
   $('ficha').hidden=!p;if(!p)return;
@@ -284,38 +318,108 @@ function ficha(p){
   const base=p.unidad?productos().get(p.unidad):p,falta=base&&faltaStock(base);
   $('fDatos').className=falta?'bajo':'';if(falta)$('fDatos').textContent+=p.stock<=0?' · Sin stock':' · Queda poco';
 }
-async function pedir(datos){
-  // text/plain evita la consulta previa CORS, que Apps Script no responde
-  const r=await fetch(destino,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify(datos),signal:AbortSignal.timeout(30000)});
-  const d=await r.json();
-  if(!d.ok)throw Object.assign(new Error(d.error),{rechazo:true});
-  return d;
+let enEspera={};
+/** Mientras se envía un movimiento se retienen los avisos, para no descontarlo dos veces en pantalla. */
+function llegó(nombre,datos){enEspera[nombre]=datos;if(!enviando)asentar()}
+function asentar(){
+  if(enEspera.productos){catalogo=enEspera.productos;guardar('nCatalogo',catalogo);sincronizado=true}
+  if(enEspera.cajas){cajas=enEspera.cajas;guardar('nCajas',cajas)}
+  if(enEspera.ventas)ventas=enEspera.ventas;
+  enEspera={};pintar();bajarFotos();
 }
-function recibirCatalogo(d){
-  catalogo=d.productos;guardar('catalogo',catalogo);
-  if(d.cajas){cajas=d.cajas;guardar('cajas',cajas)}
-  if(d.fotos){versiones=d.fotos;guardar('versiones',versiones)}
-  if(d.ventas){ventas=d.ventas;guardar('ventas',ventas)}
+let cortes=[], corteVentas, diaOido='';
+function dejarDeOir(){cortes.forEach(f=>f());cortes=[];corteVentas?.();corteVentas=null;diaOido=''}
+function problema(e){
+  console.error(e);dejarDeOir();
+  estado(e.code==='permission-denied'?'Este usuario no tiene permiso. Revisa las reglas de Firestore.':'No se pudo leer la base de datos. Se reintentará.');
 }
-async function enviar(){
-  if(enviando||!destino)return;
-  if(!cola.length&&(document.hidden||Date.now()-sincronizado<15000))return;
-  enviando=true;const habia=cola.length;
-  try{
-    let d;
-    while(cola.length){d=await pedir(cola[0]);cola.shift();guardar('cola',cola);
-      if(d.productos)recibirCatalogo(d)}
-    if(!d?.productos){d=await pedir({accion:'catalogo'});recibirCatalogo(d)}
-    sincronizado=Date.now();bajarFotos();if(habia)estado('✓ Guardado en la planilla');pintar();
-  }catch(e){
-    if(e.rechazo)estado('La planilla respondió: '+e.message+'. Revisa que el script esté actualizado.');
-    else estado((cola.length?`Pendientes de enviar: ${cola.length}. `:'')+(navigator.onLine?'No se pudo conectar con la planilla; se reintentará.':'Sin internet: se usa el último stock conocido.'));
+function oir(){
+  if(!usuario)return;
+  if(!cortes.length)cortes=['productos','cajas'].map(n=>nube.escuchar(n,d=>llegó(n,d),problema));
+  const d=diaVisto();
+  if(d!==diaOido){
+    corteVentas?.();ventas=[];diaOido=d;const a=inicio(d),b=new Date(a);b.setDate(b.getDate()+1);
+    corteVentas=nube.escucharVentas(a,b,v=>{if(diaOido===d)llegó('ventas',v)},problema);
   }
-  enviando=false;
 }
-setInterval(enviar,8000);addEventListener('online',()=>{sincronizado=0;enviar()});
-document.addEventListener('visibilitychange',enviar);
+const conLimite=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('demora')),30000))]);
+async function enviar(){
+  if(enviando||!usuario||!cola.length)return;
+  if(!navigator.onLine)return estado(`Sin internet. Pendientes de guardar: ${cola.length}. Puedes seguir vendiendo.`);
+  enviando=true;let aviso='✓ Guardado';
+  try{
+    while(cola.length){
+      const o=cola[0];let cambios=[];
+      try{cambios=await conLimite(nube.aplicar(o))}
+      catch(e){if(!e.rechazo)throw e;aviso='No se guardó: '+e.message}
+      const m=new Map(catalogo.map(p=>[p.codigo,p]));cambios.forEach(p=>m.set(p.codigo,p));
+      if(o.accion==='eliminar'){if(!o.esCaja)m.delete(o.codigo);cajas=cajas.filter(c=>c.codigo!==o.codigo&&!(o.cajas||[]).includes(c.codigo))}
+      if(o.accion==='caja'&&cambios.length){m.delete(o.codigo);cajas=[...cajas.filter(c=>c.codigo!==o.codigo),{codigo:o.codigo,unidad:o.unidad,unidades:o.unidades,precio:o.precio}]}
+      if(o.accion==='venta'&&comoDia(new Date(o.fecha))===diaVisto()&&!ventas.some(v=>v.id===o.uid))
+        ventas=[{id:o.uid,fecha:o.fecha,pago:o.pago,paga:o.paga,anulada:false,items:o.items.map(i=>({...i,unidad:i.unidad||i.codigo,unidades:i.unidades||1}))},...ventas];
+      if(o.accion==='anular')ventas=ventas.map(v=>v.id===o.venta?{...v,anulada:true}:v);
+      catalogo=[...m.values()];cola.shift();guardar('nCola',cola);guardar('nCatalogo',catalogo);guardar('nCajas',cajas);
+    }
+    estado(aviso);
+  }catch(e){
+    console.error(e);
+    estado(e.code==='permission-denied'?'Este usuario no tiene permiso para guardar. Revisa las reglas de Firestore.':
+      `Pendientes de guardar: ${cola.length}. Se reintentará solo.`);
+  }
+  enviando=false;asentar();
+}
+setInterval(()=>{enviar();oir()},8000);addEventListener('online',enviar);
+document.addEventListener('visibilitychange',()=>{enviar();oir()});
+nube.alUsuario(u=>{
+  usuario=u;guardar('sesion',!!u);dejarDeOir();
+  if(u){oir();enviar();navigator.storage?.persist?.()}
+  pintar();enfocar();
+});
+$('acceso').onsubmit=async e=>{
+  e.preventDefault();$('aEstado').textContent='Entrando…';
+  try{await nube.entrar($('aCorreo').value.trim(),$('aClave').value);$('aClave').value='';$('aEstado').textContent=''}
+  catch(x){$('aEstado').textContent={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.',
+    'auth/network-request-failed':'No hay conexión a internet.','auth/operation-not-allowed':'Falta activar el acceso con correo en Firebase.'}[x.code]||'No se pudo entrar: '+(x.code||x.message)}
+};
+$('aOlvido').onclick=async()=>{
+  const c=$('aCorreo').value.trim();if(!c){$('aEstado').textContent='Escribe primero tu correo.';return}
+  try{await nube.recuperar(c);$('aEstado').textContent='Si el correo está registrado, te llegará un enlace para cambiarla.'}
+  catch(x){$('aEstado').textContent='No se pudo enviar: '+(x.code||x.message)}
+};
+$('dia').onchange=e=>{diaElegido=e.target.value&&e.target.value!==comoDia(new Date())?e.target.value:null;oir();pintar()};
+
+/** Copia única desde la planilla anterior; solo aparece mientras no hay productos. */
+$('traspasar').onclick=async()=>{
+  if(leerDato('cola',[]).length&&!confirm('En este equipo quedaron movimientos sin enviar a la planilla y no se van a traspasar. ¿Seguir igual?'))return;
+  const url=prompt('Pega la URL de la planilla, la que termina en /exec:',leerDato('destino',''))?.trim();if(!url)return;
+  if(!ES_PLANILLA.test(url))return estado('Esa no es la URL de la planilla. Debe terminar en /exec.');
+  const pedir=async d=>{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}),j=await r.json();
+    if(!j.ok)throw new Error(j.error);return j};
+  $('traspasar').disabled=true;
+  try{
+    estado('Leyendo la planilla…');const d=await pedir({accion:'catalogo'}),f=[],c=Object.keys(d.fotos||{});
+    if(!d.productos.length)throw new Error('la planilla no tiene productos');
+    for(let i=0;i<c.length;i+=20){estado(`Trayendo fotos… ${i} de ${c.length}`);f.push(...(await pedir({accion:'fotos',codigos:c.slice(i,i+20)})).fotos)}
+    estado('Guardando…');
+    await nube.importar({productos:d.productos,cajas:d.cajas||[],ventas:(d.ventas||[]).map(v=>({...v,total:cobrado(v)})),fotos:f});
+    estado(`✓ Traspaso listo: ${d.productos.length} productos, ${(d.cajas||[]).length} cajas, ${f.length} fotos y ${(d.ventas||[]).length} ventas.`);
+  }catch(e){console.error(e);estado('No se completó el traspaso: '+(e.code||e.message)+'. Puedes intentarlo de nuevo.')}
+  $('traspasar').disabled=false;
+};
+$('respaldo').onclick=async()=>{
+  $('respaldo').disabled=true;estado('Preparando respaldo…');
+  try{
+    const d=await nube.todo(),f=x=>new Date(x).toLocaleString('sv-SE'),ord=l=>l.sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es')),nom=new Map(d.productos.map(p=>[p.codigo,p.nombre]));
+    const b=libro({
+      Productos:[['Código','Producto','Precio','Stock','Mínimo'],...ord(d.productos).map(p=>[p.codigo,p.nombre,p.precio,p.stock,p.minimo||''])],
+      Cajas:[['Código caja','Código unidad','Producto','Unidades por caja','Precio caja'],...d.cajas.map(c=>[c.codigo,c.unidad,nom.get(c.unidad)||'',c.unidades,c.precio])],
+      Ventas:[['Fecha','Código','Producto','Cantidad','Precio','Total','Pago','Estado','ID venta'],...d.ventas.flatMap(v=>v.items.map(i=>[f(v.fecha),i.codigo,i.nombre,i.cantidad,i.precio,i.cantidad*i.precio,v.pago,v.anulada?'Anulada':'',v.id]))],
+      Movimientos:[['Fecha','Tipo','Código','Producto','Cantidad','Stock final'],...d.ingresos.map(i=>[f(i.fecha),i.tipo,i.codigo,i.nombre,i.cantidad,i.stock])]});
+    const a=el('a');a.href=URL.createObjectURL(b);a.download=`respaldo-almacen-${comoDia(new Date())}.xlsx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    estado('✓ Respaldo descargado');
+  }catch(e){console.error(e);estado('No se pudo hacer el respaldo. Revisa el internet.')}
+  $('respaldo').disabled=false;
+};
 
 function aviso(){
   navigator.vibrate?.(80);
@@ -323,18 +427,10 @@ function aviso(){
   if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();
   o.frequency.value=1100;g.gain.value=.15;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.12);
 }
-function conectarA(t){
-  t=t.trim();
-  if(!ES_URL.test(t)){estado('Ese no es el QR de la planilla. La URL debe terminar en /exec.');return}
-  if(t!==destino){recibirCatalogo({productos:[],cajas:[],ventas:[],fotos:{}});sincronizado=0}
-  destino=t;guardar('destino',t);conectando=false;aviso();estado('Planilla conectada. Ya puedes escanear.');pintar();enviar();
-}
 function recibir(codigo){
-  if(conectando)return conectarA(codigo);
-  if(ES_URL.test(codigo)){if(!destino)conectarA(codigo);return}
+  if(ES_PLANILLA.test(codigo))return;
   if(modo==='ventas')return;
   if(editando){if(esCaja&&codigo!==editando)fijarUnidad(codigo);return}
-  if(!destino)return estado('Primero conecta tu planilla.');
   aviso();
   const p=buscar(codigo);
   if(modo!=='vender')return abrirProducto(codigo);
@@ -361,6 +457,7 @@ function abrirProducto(codigo){
   $('cUnidades').value=caja?.unidades??'';$('cPrecio').value=caja?.precio??(p&&!caja?p.precio:'');
   $('pNombre').value=caja?'':p?.nombre??'';$('pPrecio').value=caja?'':p?.precio??'';
   $('pMinimo').value=!caja&&p?.minimo||'';
+  $('pFijar').value='';$('pEliminar').hidden=!p;
   vistaFoto();
   $('producto').dataset.stock=p&&!caja?p.stock:'';
   elegirTipo(!!caja||(!p&&!!dentro));pintar();
@@ -386,7 +483,7 @@ function elegirTipo(caja){
 function campos(){
   const crear=esCaja&&$('cUnidad').value&&!productos().has($('cUnidad').value);
   const ver=(sel,si)=>document.querySelectorAll('#producto '+sel).forEach(l=>{l.hidden=!si;l.querySelectorAll('input,select').forEach(i=>{i.disabled=!si;i.required=si})});
-  ver('.caja',esCaja);ver('.suelto',!esCaja||crear);$('pMinimo').required=$('pArchivo').required=false;
+  ver('.caja',esCaja);ver('.suelto',!esCaja||crear);ver('.existe',!esCaja&&!!buscar(editando));$('pFijar').required=$('pMinimo').required=$('pArchivo').required=false;
 }
 $('tUnidad').onclick=()=>elegirTipo(false);$('tCaja').onclick=()=>{elegirTipo(true);if(!$('cUnidad').value)estado('Ahora escanea una unidad de adentro, o elígela en la lista.')};$('cUnidad').onchange=campos;
 const cerrarProducto=()=>{editando=null;ficha();pintar();enfocar()};
@@ -406,40 +503,48 @@ $('producto').onsubmit=e=>{
     const unidad=$('cUnidad').value;if(!unidad)return;
     if(crear)anotar({accion:'producto',codigo:unidad,nombre,precio:Number($('pPrecio').value),minimo:Number($('pMinimo').value),cantidad:0});
     anotar({accion:'caja',codigo,unidad,unidades:Number($('cUnidades').value),precio:Number($('cPrecio').value),cantidad});
-  }else anotar({accion:'producto',codigo,nombre,precio:Number($('pPrecio').value),minimo:Number($('pMinimo').value),cantidad});
+  }else anotar({accion:'producto',codigo,nombre,precio:Number($('pPrecio').value),minimo:Number($('pMinimo').value),cantidad,
+    ...(!$('pFijar').disabled&&$('pFijar').value!==''&&{fijar:Number($('pFijar').value)})});
   if(fotoNueva!==undefined&&crear){
     const c=esCaja?$('cUnidad').value:codigo;anotar({accion:'foto',codigo:c,foto:fotoNueva});ponerFoto(c,'v'+cola.at(-1).uid,fotoNueva);
   }
-  guardar('cola',cola);document.activeElement?.blur();cerrarProducto();const p=buscar(codigo);
+  guardar('nCola',cola);document.activeElement?.blur();cerrarProducto();const p=buscar(codigo);
   carro=carro.map(i=>{const x=buscar(i.codigo);
     return x?{codigo:x.codigo,nombre:x.nombre,precio:x.precio,cantidad:i.cantidad,...(x.unidades&&{unidad:x.unidad,unidades:x.unidades})}:i});
   guardar('carro',carro);
   if(nuevo&&modo==='vender')agregarAlCarro(p);else{ficha(p);pintar()}
   estado('Guardando…');enviar();
 };
+$('pEliminar').onclick=()=>{
+  const codigo=editando,p=buscar(codigo),caja=listaCajas().has(codigo),suyas=caja?[]:[...listaCajas().values()].filter(c=>c.unidad===codigo).map(c=>c.codigo);
+  if(!confirm(`¿Eliminar ${p.nombre}?`+(suyas.length?' También se eliminará su caja.':'')+' Las ventas ya hechas se conservan.'))return;
+  cola.push({accion:'eliminar',uid:nuevoId(),fecha:new Date().toISOString(),codigo,nombre:p.nombre,esCaja:caja,cajas:suyas});guardar('nCola',cola);
+  carro=carro.filter(i=>i.codigo!==codigo&&!suyas.includes(i.codigo));guardar('carro',carro);
+  cerrarProducto();estado('Eliminando…');enviar();
+};
 $('cobrar').onclick=()=>{
   const pago=$('pago').value,efectivo=pago==='Efectivo',exacto=suma(carro),total=efectivo?redondear(exacto):exacto;
   const paga=efectivo?Number($('paga').value):0;
   if(paga&&paga<total)return estado(`Faltan ${pesos(total-paga)} para completar el pago.`);
   if(!confirm(`¿Registrar venta por ${pesos(total)} (${pago})?`+(paga?`\nVuelto: ${pesos(paga-total)}`:'')))return;
-  const venta={accion:'venta',uid:nuevoId(),fecha:new Date().toISOString(),pago,items:carro};
-  cola.push(venta);guardar('cola',cola);
+  const venta={accion:'venta',uid:nuevoId(),fecha:new Date().toISOString(),pago,paga,total,items:carro};
+  cola.push(venta);guardar('nCola',cola);
   carro=[];guardar('carro',carro);$('paga').value='';ficha();
   if(paga){$('ficha').hidden=false;$('fFoto').replaceChildren();$('fNombre').textContent=`Vuelto: ${pesos(paga-total)}`;
     $('fDatos').textContent=`Total ${pesos(total)} · Pagó con ${pesos(paga)}`;$('fDatos').className=''}
   pintar();estado('Guardando venta…');enviar();enfocar();
-  if(pc.matches&&$('imprimirAuto').checked)imprimir({...venta,paga});
+  if(pc.matches&&$('imprimirAuto').checked)imprimir(venta);
 };
 $('pago').onchange=pintarVuelto;$('paga').oninput=pintarVuelto;
 function anular(v){
-  if(!confirm(`¿Anular la venta de ${pesos(suma(v.items))}? Los productos vuelven al stock.`))return;
-  cola.push({accion:'anular',uid:nuevoId(),fecha:new Date().toISOString(),venta:v.id,items:v.items});guardar('cola',cola);
+  if(!confirm(`¿Anular la venta de ${pesos(cobrado(v))}? Los productos vuelven al stock.`))return;
+  cola.push({accion:'anular',uid:nuevoId(),fecha:new Date().toISOString(),venta:v.id,items:v.items});guardar('nCola',cola);
   pintar();estado('Anulando…');enviar();
 }
 $('reponer').onclick=()=>{soloReponer=!soloReponer;pintar()};
 $('vaciar').onclick=()=>{if(confirm('¿Vaciar esta venta?')){carro=[];guardar('carro',carro);ficha();pintar();estado('')}};
-const cambiar=m=>{modo=m;editando=null;ultimo='';soloReponer=false;ficha();
-  estado({vender:'Escanea para vender',inventario:'Escanea para ver, crear o sumar stock',ventas:'Últimas 20 ventas'}[m]);pintar();
+const cambiar=m=>{modo=m;editando=null;diaElegido=null;oir();ultimo='';soloReponer=false;ficha();
+  estado({vender:'Escanea para vender',inventario:'Escanea para ver, crear o sumar stock',ventas:''}[m]);pintar();
   if(activa)$('video').play().catch(()=>{});enfocar()};
 $('mVender').onclick=()=>cambiar('vender');$('mInv').onclick=()=>cambiar('inventario');$('mVentas').onclick=()=>cambiar('ventas');
 
@@ -483,7 +588,8 @@ pc.onchange=()=>pintar();
 $('manual').onsubmit=e=>{
   e.preventDefault();const t=$('texto').value.trim();if(!t)return;
   // Acceso escondido para el administrador
-  if(simple(t)==='cambiar planilla'){$('texto').value='';hallar();$('conectar').click();return}
+  if(simple(t)==='cerrar sesion'){$('texto').value='';hallar();
+    if(cola.length)estado('Hay movimientos sin guardar. Espera a que se envíen.');else nube.salir();return}
   if(buscar(t))return usarTexto(t);
   const r=hallar();if(r.length===1)return usarTexto(r[0].codigo);
   if(r.length)return estado('Elige uno de la lista.');
@@ -492,12 +598,6 @@ $('manual').onsubmit=e=>{
   if(!/\d/.test(t))return estado('No encontré ese producto.');
   usarTexto(t);
 };
-$('pegar').onsubmit=e=>{e.preventDefault();conectarA($('url').value)};
-$('conectar').onclick=()=>{conectando=!conectando;ultimo='';pintar();
-  estado(!conectando?'':pc.matches?'Pega la URL de la planilla, la que termina en /exec.':'Escanea el QR que muestra la planilla en el PC.');
-  if(conectando&&pc.matches)$('url').focus();
-  if(conectando&&!activa&&!pc.matches)$('iniciar').click()};
-
 $('iniciar').onclick=async()=>{
   $('iniciar').disabled=true;
   try{
@@ -506,7 +606,7 @@ $('iniciar').onclick=async()=>{
       video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
     $('video').srcObject=flujo;await $('video').play();
     activa=true;$('iniciar').hidden=true;
-    if(!conectando)estado(destino?'Apunta al código':'Primero conecta tu planilla.');
+    estado('Apunta al código');
     // Al volver de otra app el sistema puede cortar la cámara
     flujo.getVideoTracks()[0].onended=()=>{activa=false;$('iniciar').hidden=false;$('iniciar').disabled=false};
     leer();
@@ -522,8 +622,7 @@ let fallas=0, dudoso='', desde=0, vistoBueno=0;
 function elegir(leidos){
   // ITF se presta a lecturas parciales: solo se acepta el de 14 dígitos válido
   const v=leidos.filter(x=>x.format!=='itf'||esItf14(x.rawValue));
-  if(conectando)return v.find(x=>x.format==='qr_code')?.rawValue;
-  const bueno=v.find(x=>ES_URL.test(x.rawValue)||buscar(x.rawValue))||
+  const bueno=v.find(x=>buscar(x.rawValue))||
     v.find(x=>/^(ean|upc)/.test(x.format)||esItf14(x.rawValue));
   if(bueno){vistoBueno=Date.now();dudoso='';return bueno.rawValue}
   // Otro código (interno, QR): espera 1 s por si aparece el comercial en la misma etiqueta
@@ -544,7 +643,6 @@ async function leer(){
   }catch(e){if(++fallas===10)estado('El lector no está funcionando: '+e.message)}
   setTimeout(leer,120);
 }
-pintar();enviar();enfocar();
-if(!destino)estado('Primero conecta tu planilla.');
+pintar();enfocar();
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 </script></body></html>
