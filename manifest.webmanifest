@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Escáner a planilla",
+  "short_name": "Escáner",
+  "description": "Escanea códigos QR y de barra y los guarda en tu planilla de Google.",
+  "lang": "es-CL",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14181d",
+  "theme_color": "#14181d",
+  "icons": [
+    {"src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14181d"><title>Escáner a planilla</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;font:17px system-ui;background:#14181d;color:#f1f3f5}
+main{max-width:520px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 32px}
+#visor{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:1}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#visor:after{content:"";position:absolute;inset:18%;border:3px solid #ffffffb0;border-radius:14px}
+#visor.ok:after{border-color:#35c46a;background:#35c46a40}
+button,input{font:inherit;padding:14px;border-radius:10px;border:0}
+button{background:#2f7df6;color:#fff;font-weight:600}
+button.sec{background:#2b323b;font-weight:500}
+.ancho{width:100%;margin-top:12px}
+form{display:flex;gap:8px;margin-top:12px}input{flex:1;min-width:0}
+#estado{min-height:1.5em;margin:14px 0}
+ul{list-style:none;padding:0;margin:0 0 16px}
+li{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2b323b}
+li span:first-child{word-break:break-all}li span:last-child{color:#a9b3bf;white-space:nowrap}
+</style></head><body><main>
+<div id="visor"><video id="video" playsinline muted></video></div>
+<button id="iniciar" class="ancho">Activar cámara</button>
+<div id="estado" role="status"></div>
+<form id="manual"><input id="texto" aria-label="Código" placeholder="O escribe el código" autocomplete="off"><button>Enviar</button></form>
+<ul id="lista"></ul>
+<button id="conectar" class="sec ancho">Conectar planilla</button>
+<form id="pegar" hidden><input id="url" aria-label="URL de la planilla" placeholder="O pega la URL aquí" autocomplete="off"><button>Guardar</button></form>
+</main>
+<script type="module">
+import {BarcodeDetector, setZXingModuleOverrides} from './lector.js';
+setZXingModuleOverrides({locateFile:f=>new URL('./'+f,location.href).href});
+
+const $=id=>document.getElementById(id);
+const leerDato=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
+const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const ES_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+let destino=leerDato('destino',''), cola=leerDato('cola',[]), historial=leerDato('historial',[]);
+let conectando=false, enviando=false, activa=false, audio, ultimo='', visto=0;
+
+const estado=t=>$('estado').textContent=t;
+function pintar(){
+  const pendientes=new Set(cola.map(c=>c.uid));
+  $('lista').replaceChildren(...historial.map(h=>{
+    const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
+    a.textContent=h.codigo;b.textContent=pendientes.has(h.uid)?'Pendiente':'✓ En planilla';li.append(a,b);return li}));
+  $('conectar').textContent=conectando?'Cancelar':destino?'Cambiar planilla':'Conectar planilla';
+  $('pegar').hidden=!conectando;
+}
+
+async function enviar(){
+  if(enviando||!cola.length||!destino)return; enviando=true;
+  try{
+    while(cola.length){
+      // text/plain evita la consulta previa CORS, que Apps Script no responde
+      const r=await fetch(destino,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify(cola[0]),signal:AbortSignal.timeout(30000)});
+      const d=await r.json(); if(!d.ok)throw new Error(d.error||'La planilla rechazó el código');
+      cola.shift();guardar('cola',cola);pintar();
+    }
+    estado('✓ Todo guardado en la planilla');
+  }catch(e){
+    estado(`No se pudo enviar. Pendientes: ${cola.length}. `+
+      (navigator.onLine?'Se reintentará; si sigue, revisa la implementación del script.':'Se enviarán al volver internet.'));
+  }
+  enviando=false;
+}
+setInterval(enviar,8000);addEventListener('online',enviar);
+
+function aviso(){
+  navigator.vibrate?.(80);
+  $('visor').classList.add('ok');setTimeout(()=>$('visor').classList.remove('ok'),400);
+  if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();
+  o.frequency.value=1100;g.gain.value=.15;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.12);
+}
+function conectarA(t){
+  t=t.trim();
+  if(!ES_URL.test(t)){estado('Ese no es el QR de la planilla. La URL debe terminar en /exec.');return}
+  destino=t;guardar('destino',t);conectando=false;aviso();estado('Planilla conectada. Ya puedes escanear.');pintar();enviar();
+}
+function recibir(codigo,tipo){
+  if(conectando)return conectarA(codigo);
+  if(ES_URL.test(codigo)&&!destino)return conectarA(codigo);
+  if(codigo===destino)return;
+  const uid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+  cola.push({uid,codigo,tipo,fecha:new Date().toISOString()});guardar('cola',cola);
+  historial=[{uid,codigo},...historial].slice(0,30);guardar('historial',historial);
+  aviso();pintar();
+  if(destino){estado('Enviando…');enviar()}else estado('Código guardado. Falta conectar la planilla.');
+}
+
+$('manual').onsubmit=e=>{e.preventDefault();const t=$('texto').value.trim();if(t){recibir(t,'manual');$('texto').value=''}};
+$('pegar').onsubmit=e=>{e.preventDefault();conectarA($('url').value)};
+$('conectar').onclick=()=>{conectando=!conectando;ultimo='';pintar();
+  estado(conectando?'Escanea el QR que muestra la planilla en el PC.':'');
+  if(conectando&&!activa)$('iniciar').click()};
+
+$('iniciar').onclick=async()=>{
+  $('iniciar').disabled=true;
+  try{
+    audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+    const flujo=await navigator.mediaDevices.getUserMedia({audio:false,
+      video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+    $('video').srcObject=flujo;await $('video').play();
+    activa=true;$('iniciar').hidden=true;
+    if(!conectando)estado(destino?'Apunta al código':'Primero conecta tu planilla.');
+    // Al volver de otra app el sistema puede cortar la cámara
+    flujo.getVideoTracks()[0].onended=()=>{activa=false;$('iniciar').hidden=false;$('iniciar').disabled=false};
+    leer();
+  }catch(e){
+    $('iniciar').disabled=false;
+    estado(e.name==='NotAllowedError'?'Falta dar permiso a la cámara.':'No se pudo abrir la cámara: '+e.message);
+  }
+};
+const detector=new BarcodeDetector({formats:['qr_code','data_matrix','ean_13','ean_8','upc_a','upc_e',
+  'code_128','code_39','code_93','codabar','itf']});
+let fallas=0;
+async function leer(){
+  if(!activa)return;
+  if(!document.hidden)try{
+    const [c]=await detector.detect($('video'));fallas=0;
+    if(c?.rawValue){
+      // El mismo código cuenta otra vez solo si salió de cámara 1,5 s
+      if(c.rawValue!==ultimo||Date.now()-visto>1500)recibir(c.rawValue,c.format);
+      ultimo=c.rawValue;visto=Date.now();
+    }
+  }catch(e){if(++fallas===10)estado('El lector no está funcionando: '+e.message)}
+  setTimeout(leer,120);
+}
+pintar();enviar();
+if(!destino)estado('Primero conecta tu planilla.');
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+</script></body></html>
