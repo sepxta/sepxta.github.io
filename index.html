@@ -176,8 +176,9 @@ function pintar(){
       el('small',new Date(v.fecha).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})),
       ...v.items.map(i=>el('small',`${i.cantidad} × ${i.nombre}`)));
     b.onclick=()=>anular(v);li.append(a,v.anulada?el('span','Anulada'):b);return li}):[el('li','Todavía no hay ventas.')]);
-  $('conectar').hidden=!!editando;
-  $('conectar').textContent=conectando?'Cancelar':destino?'Cambiar planilla':'Conectar planilla';
+  // Conectada, el botón no se muestra para no desconectarla por error
+  $('conectar').hidden=!!editando||!!destino&&!conectando;
+  $('conectar').textContent=conectando?'Cancelar':'Conectar planilla';
   $('pegar').hidden=!conectando;
 }
 function ficha(p){
@@ -345,6 +346,8 @@ function usarTexto(codigo){$('texto').value='';hallar();$('texto').blur();recibi
 $('texto').oninput=hallar;
 $('manual').onsubmit=e=>{
   e.preventDefault();const t=$('texto').value.trim();if(!t)return;
+  // Acceso escondido para el administrador
+  if(simple(t)==='cambiar planilla'){$('texto').value='';hallar();$('conectar').click();return}
   if(buscar(t))return usarTexto(t);
   const r=hallar();if(r.length===1)return usarTexto(r[0].codigo);
   if(r.length)return estado('Elige uno de la lista.');
