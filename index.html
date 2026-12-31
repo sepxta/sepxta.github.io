@@ -31,6 +31,12 @@ li small{display:block;color:#a9b3bf}
 select{font:inherit;padding:14px;border-radius:10px;border:0;width:100%}h2{margin:0;font-size:20px}
 li{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2b323b}
 li span:first-child{word-break:break-all}li span:last-child{color:#a9b3bf;white-space:nowrap}
+.foto{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#fff;display:grid;place-items:center}
+span.foto{background:#36506f;color:#fff!important;font-weight:700;font-size:20px}
+li>.foto+div{flex:1;min-width:0}#ficha{display:flex;gap:14px;align-items:center}#ficha[hidden]{display:none}#fFoto .foto{width:76px;height:76px}
+#pFoto{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#pFoto .foto{width:92px;height:92px}
+#producto .boton{display:block;background:#2f7df6;font-weight:600;padding:14px;border-radius:10px;cursor:pointer}.boton:focus-within{outline:3px solid #fff}
+#pArchivo{position:absolute;opacity:0;width:1px;height:1px;padding:0}
 main{display:flex;flex-direction:column}main>*{flex:none}#der,#izq{display:contents}
 nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#producto{order:5}#manual{order:6}#halladas{order:7}#venta{order:8}
 #reponer,#inventario,#negocio,#ventas{order:9}#conectar,#pegar{order:10}
@@ -44,6 +50,7 @@ nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#prod
   #tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px}
   #tarjetas[hidden]{display:none!important}
   #tarjetas button{background:#1f252c;text-align:left;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;cursor:pointer}
+  #tarjetas button{padding:10px}#tarjetas .foto{width:100%;height:130px;font-size:44px}#tarjetas button>div{flex:1}
   #tarjetas button:hover{background:#2b323b}#tarjetas span{font-weight:400;font-size:15px;color:#a9b3bf}#tarjetas strong{font-size:18px}#tarjetas .bajo{color:#ffb454}
   #autoImp{display:flex;gap:10px;align-items:center;margin-top:14px}#autoImp input{flex:none;width:22px;height:22px}
   #producto{max-width:560px}button{cursor:pointer}
@@ -63,7 +70,7 @@ nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#prod
 <div id="visor"><video id="video" playsinline muted></video></div>
 <button id="iniciar" class="ancho">Activar cámara</button>
 <div id="estado" role="status"></div>
-<div id="ficha" hidden><b id="fNombre"></b><span id="fDatos"></span></div>
+<div id="ficha" hidden><div id="fFoto"></div><div><b id="fNombre"></b><span id="fDatos"></span></div></div>
 <section id="venta">
   <ul id="lista"></ul>
   <div id="cobro" hidden>
@@ -87,6 +94,8 @@ nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#prod
   <label class="caja">¿Qué producto trae?<select id="cUnidad"></select></label>
   <label class="caja">Unidades por caja<input id="cUnidades" type="number" inputmode="numeric" min="1" step="1" placeholder="Ej: 15"></label>
   <label class="caja">Precio de la caja completa ($)<input id="cPrecio" type="number" inputmode="numeric" min="0" step="1"></label>
+  <div class="suelto" id="pFoto"><div id="pVista"></div>
+    <label class="boton">Poner foto<input type="file" id="pArchivo" accept="image/*"></label><button type="button" id="pQuitar" class="sec">Quitar</button></div>
   <label class="suelto">Nombre de la unidad<input id="pNombre" required maxlength="200" autocomplete="off" placeholder="Ej: Arroz 1 kg"></label>
   <label class="suelto">Precio por unidad ($)<input id="pPrecio" required type="number" inputmode="numeric" min="0" step="1"></label>
   <label><span id="pCantTxt"></span><input id="pCant" required type="number" inputmode="numeric" min="0" step="1"></label>
@@ -148,6 +157,51 @@ function buscar(codigo){
   if(p)return {codigo,nombre:`${p.nombre} (caja x${c.unidades})`,precio:c.precio,stock:p.stock,unidad:c.unidad,unidades:c.unidades};
   return m.get(codigo);
 }
+/* ---- Fotos: quedan en el equipo (IndexedDB) y se bajan solo las nuevas ---- */
+const fotos=new Map();let versiones=leerDato('versiones',{}), bajando=false, fotoNueva;
+const almacen=new Promise(ok=>{try{const r=indexedDB.open('escaner',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('fotos',{keyPath:'codigo'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
+async function enAlmacen(f){const b=await almacen;if(b)try{f(b.transaction('fotos','readwrite').objectStore('fotos'))}catch{}}
+function ponerFoto(codigo,version,src){
+  if(src){const f={codigo,version,src};fotos.set(codigo,f);enAlmacen(a=>a.put(f))}
+  else{fotos.delete(codigo);enAlmacen(a=>a.delete(codigo))}
+}
+enAlmacen(a=>{const r=a.getAll();r.onsuccess=()=>{r.result.forEach(f=>{if(!fotos.has(f.codigo))fotos.set(f.codigo,f)});pintar()}});
+async function bajarFotos(){
+  if(bajando)return;bajando=true;
+  try{
+    const pendiente=new Set(cola.filter(o=>o.accion==='foto').map(o=>o.codigo));
+    for(const c of [...fotos.keys()])if(!versiones[c]&&!pendiente.has(c))ponerFoto(c);
+    const faltan=Object.keys(versiones).filter(c=>fotos.get(c)?.version!==versiones[c]&&!pendiente.has(c));
+    for(let i=0;i<faltan.length;i+=20){
+      const d=await pedir({accion:'fotos',codigos:faltan.slice(i,i+20)});
+      d.fotos.forEach(f=>{if(/^data:image\/jpeg;base64,/.test(f.foto))ponerFoto(f.codigo,f.version,f.foto)});pintar();
+    }
+  }catch{/* se reintenta en la próxima sincronización */}
+  bajando=false;
+}
+function verFoto(codigo,nombre,src=fotos.get(codigo)?.src){
+  if(!src)return el('span',(nombre||'?').trim()[0]?.toUpperCase()||'?','foto');
+  const i=el('img',null,'foto');i.src=src;i.alt='';return i;
+}
+/** Recorta al centro y reduce hasta que quepa en una celda de la planilla. */
+async function reducir(archivo){
+  const i=new Image(),u=URL.createObjectURL(archivo);
+  try{
+    i.src=u;await i.decode();
+    const l=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');
+    for(const [t,q] of [[320,.75],[320,.55],[240,.55],[160,.5]]){
+      c.width=c.height=t;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,t,t);x.imageSmoothingQuality='high';
+      x.drawImage(i,(i.naturalWidth-l)/2,(i.naturalHeight-l)/2,l,l,0,0,t,t);
+      const s=c.toDataURL('image/jpeg',q);if(s.length<45000)return s;
+    }
+    throw 0;
+  }finally{URL.revokeObjectURL(u)}
+}
+function vistaFoto(){
+  const src=fotoNueva===undefined?fotos.get(editando)?.src:fotoNueva;
+  $('pVista').replaceChildren(verFoto('',$('pNombre').value,src||null));$('pQuitar').hidden=!src;
+}
 const faltaStock=p=>p.stock<=0||p.minimo>0&&p.stock<=p.minimo;
 /** Ventas de la planilla más las que siguen pendientes de envío. */
 function listaVentas(){
@@ -198,11 +252,11 @@ function pintar(){
     menos.setAttribute('aria-label','Quitar uno');mas.setAttribute('aria-label','Agregar uno');
     menos.onclick=()=>{if(--i.cantidad<1)carro=carro.filter(x=>x!==i);guardar('carro',carro);pintar()};
     mas.onclick=()=>{i.cantidad++;guardar('carro',carro);pintar()};
-    c.append(menos,el('span',i.cantidad),mas);li.append(a,c);return li}));
+    c.append(menos,el('span',i.cantidad),mas);li.append(verFoto(u,i.nombre),a,c);return li}));
   $('cobro').hidden=!carro.length;$('monto').textContent=pesos(suma(carro));pintarVuelto();
   const porUnidad=[...listaCajas().values()];
   const filaInv=(codigo,titulo,detalle,bajo)=>{const li=el('li'),a=el('div',titulo),b=el('button','Editar','sec');
-    a.append(el('small',detalle,bajo?'bajo':''));b.onclick=()=>abrirProducto(codigo);li.append(a,b);return li};
+    a.append(el('small',detalle,bajo?'bajo':''));b.onclick=()=>abrirProducto(codigo);if(titulo[0]!=='↳')li.append(verFoto(codigo,titulo));li.append(a,b);return li};
   $('inventario').replaceChildren(...(soloReponer?faltan:[...m.values()]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).flatMap(p=>{
     const cs=porUnidad.filter(c=>c.unidad===p.codigo);
     return [filaInv(p.codigo,p.nombre,`${pesos(p.precio)} · ${textoStock({...p,unidades:cs[0]?.unidades})}`+(p.minimo?` · Mínimo: ${p.minimo}`:''),faltaStock(p)),
@@ -226,7 +280,7 @@ function pintar(){
 }
 function ficha(p){
   $('ficha').hidden=!p;if(!p)return;
-  $('fNombre').textContent=p.nombre;$('fDatos').textContent=`${pesos(p.precio)} · ${textoStock(p)}`;
+  $('fFoto').replaceChildren(verFoto(p.unidad||p.codigo,p.nombre));$('fNombre').textContent=p.nombre;$('fDatos').textContent=`${pesos(p.precio)} · ${textoStock(p)}`;
   const base=p.unidad?productos().get(p.unidad):p,falta=base&&faltaStock(base);
   $('fDatos').className=falta?'bajo':'';if(falta)$('fDatos').textContent+=p.stock<=0?' · Sin stock':' · Queda poco';
 }
@@ -241,6 +295,7 @@ async function pedir(datos){
 function recibirCatalogo(d){
   catalogo=d.productos;guardar('catalogo',catalogo);
   if(d.cajas){cajas=d.cajas;guardar('cajas',cajas)}
+  if(d.fotos){versiones=d.fotos;guardar('versiones',versiones)}
   if(d.ventas){ventas=d.ventas;guardar('ventas',ventas)}
 }
 async function enviar(){
@@ -252,7 +307,7 @@ async function enviar(){
     while(cola.length){d=await pedir(cola[0]);cola.shift();guardar('cola',cola);
       if(d.productos)recibirCatalogo(d)}
     if(!d?.productos){d=await pedir({accion:'catalogo'});recibirCatalogo(d)}
-    sincronizado=Date.now();if(habia)estado('✓ Guardado en la planilla');pintar();
+    sincronizado=Date.now();bajarFotos();if(habia)estado('✓ Guardado en la planilla');pintar();
   }catch(e){
     if(e.rechazo)estado('La planilla respondió: '+e.message+'. Revisa que el script esté actualizado.');
     else estado((cola.length?`Pendientes de enviar: ${cola.length}. `:'')+(navigator.onLine?'No se pudo conectar con la planilla; se reintentará.':'Sin internet: se usa el último stock conocido.'));
@@ -271,7 +326,7 @@ function aviso(){
 function conectarA(t){
   t=t.trim();
   if(!ES_URL.test(t)){estado('Ese no es el QR de la planilla. La URL debe terminar en /exec.');return}
-  if(t!==destino){recibirCatalogo({productos:[],cajas:[],ventas:[]});sincronizado=0}
+  if(t!==destino){recibirCatalogo({productos:[],cajas:[],ventas:[],fotos:{}});sincronizado=0}
   destino=t;guardar('destino',t);conectando=false;aviso();estado('Planilla conectada. Ya puedes escanear.');pintar();enviar();
 }
 function recibir(codigo){
@@ -295,7 +350,7 @@ function agregarAlCarro(p){
   guardar('carro',carro);ficha(p);estado('Agregado a la venta');pintar();
 }
 function abrirProducto(codigo){
-  const m=productos(),p=buscar(codigo),caja=listaCajas().get(codigo),dentro=unidadDe(codigo);editando=codigo;ficha(p);
+  const m=productos(),p=buscar(codigo),caja=listaCajas().get(codigo),dentro=unidadDe(codigo);editando=codigo;fotoNueva=undefined;ficha(p);
   $('pTitulo').textContent=caja?'Editar caja':p?'Editar producto':'Código nuevo: '+codigo;
   // Una unidad que ya tiene cajas asociadas no puede pasar a ser caja
   $('tipos').hidden=!!caja||[...listaCajas().values()].some(c=>c.unidad===codigo);
@@ -306,6 +361,7 @@ function abrirProducto(codigo){
   $('cUnidades').value=caja?.unidades??'';$('cPrecio').value=caja?.precio??(p&&!caja?p.precio:'');
   $('pNombre').value=caja?'':p?.nombre??'';$('pPrecio').value=caja?'':p?.precio??'';
   $('pMinimo').value=!caja&&p?.minimo||'';
+  vistaFoto();
   $('producto').dataset.stock=p&&!caja?p.stock:'';
   elegirTipo(!!caja||(!p&&!!dentro));pintar();
   if(!p&&dentro)estado(m.has(dentro)?'Caja reconocida: revisa que el producto sea el correcto.':'Parece una caja. Ahora escanea una unidad de adentro.');
@@ -330,10 +386,17 @@ function elegirTipo(caja){
 function campos(){
   const crear=esCaja&&$('cUnidad').value&&!productos().has($('cUnidad').value);
   const ver=(sel,si)=>document.querySelectorAll('#producto '+sel).forEach(l=>{l.hidden=!si;l.querySelectorAll('input,select').forEach(i=>{i.disabled=!si;i.required=si})});
-  ver('.caja',esCaja);ver('.suelto',!esCaja||crear);$('pMinimo').required=false;
+  ver('.caja',esCaja);ver('.suelto',!esCaja||crear);$('pMinimo').required=$('pArchivo').required=false;
 }
 $('tUnidad').onclick=()=>elegirTipo(false);$('tCaja').onclick=()=>{elegirTipo(true);if(!$('cUnidad').value)estado('Ahora escanea una unidad de adentro, o elígela en la lista.')};$('cUnidad').onchange=campos;
 const cerrarProducto=()=>{editando=null;ficha();pintar();enfocar()};
+$('pArchivo').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const para=editando;
+  try{const s=await reducir(f);if(editando===para){fotoNueva=s;vistaFoto();estado('Foto lista. Toca Guardar.')}}
+  catch{estado('No se pudo usar esa imagen. Prueba con otra.')}
+};
+$('pQuitar').onclick=()=>{fotoNueva='';vistaFoto()};
 $('pCancelar').onclick=()=>{cerrarProducto();estado('')};
 $('producto').onsubmit=e=>{
   e.preventDefault();const codigo=editando,nuevo=!buscar(codigo),nombre=$('pNombre').value.trim(),cantidad=Number($('pCant').value);
@@ -344,6 +407,9 @@ $('producto').onsubmit=e=>{
     if(crear)anotar({accion:'producto',codigo:unidad,nombre,precio:Number($('pPrecio').value),minimo:Number($('pMinimo').value),cantidad:0});
     anotar({accion:'caja',codigo,unidad,unidades:Number($('cUnidades').value),precio:Number($('cPrecio').value),cantidad});
   }else anotar({accion:'producto',codigo,nombre,precio:Number($('pPrecio').value),minimo:Number($('pMinimo').value),cantidad});
+  if(fotoNueva!==undefined&&crear){
+    const c=esCaja?$('cUnidad').value:codigo;anotar({accion:'foto',codigo:c,foto:fotoNueva});ponerFoto(c,'v'+cola.at(-1).uid,fotoNueva);
+  }
   guardar('cola',cola);document.activeElement?.blur();cerrarProducto();const p=buscar(codigo);
   carro=carro.map(i=>{const x=buscar(i.codigo);
     return x?{codigo:x.codigo,nombre:x.nombre,precio:x.precio,cantidad:i.cantidad,...(x.unidades&&{unidad:x.unidad,unidades:x.unidades})}:i});
@@ -359,7 +425,7 @@ $('cobrar').onclick=()=>{
   const venta={accion:'venta',uid:nuevoId(),fecha:new Date().toISOString(),pago,items:carro};
   cola.push(venta);guardar('cola',cola);
   carro=[];guardar('carro',carro);$('paga').value='';ficha();
-  if(paga){$('ficha').hidden=false;$('fNombre').textContent=`Vuelto: ${pesos(paga-total)}`;
+  if(paga){$('ficha').hidden=false;$('fFoto').replaceChildren();$('fNombre').textContent=`Vuelto: ${pesos(paga-total)}`;
     $('fDatos').textContent=`Total ${pesos(total)} · Pagó con ${pesos(paga)}`;$('fDatos').className=''}
   pintar();estado('Guardando venta…');enviar();enfocar();
   if(pc.matches&&$('imprimirAuto').checked)imprimir({...venta,paga});
@@ -397,7 +463,7 @@ function pintarTarjetas(){
     .filter(p=>t.every(x=>simple(p.nombre+' '+p.codigo).includes(x))).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   $('tarjetas').replaceChildren(...todos.map(p=>{
     const b=el('button'),n=p.unidades?Math.floor(p.stock/p.unidades):p.stock;b.type='button';
-    b.append(el('div',p.nombre),el('strong',pesos(p.precio)),el('span',p.unidades?`Cajas completas: ${n}`:`Stock: ${n}`,n<=0?'bajo':''));
+    b.append(verFoto(p.unidad||p.codigo,p.nombre),el('div',p.nombre),el('strong',pesos(p.precio)),el('span',p.unidades?`Cajas completas: ${n}`:`Stock: ${n}`,n<=0?'bajo':''));
     b.onclick=()=>usarTexto(p.codigo);return b}));
   if(!todos.length)$('tarjetas').append(el('p',productos().size?'No hay productos con ese nombre.':'Todavía no hay productos.'));
 }
