@@ -21,7 +21,7 @@ form{display:flex;gap:8px;margin-top:12px}input{flex:1;min-width:0}
 ul{list-style:none;padding:0;margin:0 0 12px}
 nav{display:flex;gap:8px;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;position:sticky;top:0;z-index:5;background:#14181d;border-bottom:1px solid #2b323b}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px}nav i{font-style:normal;font-size:20px;line-height:1.1}
-#cobrar{position:sticky;bottom:8px;z-index:3;box-shadow:0 0 0 8px #14181d}
+#acciones{display:grid;gap:8px;margin-top:12px;position:sticky;bottom:0;z-index:3;background:#14181d;padding:8px 0}
 #visor{margin-top:12px}#producto{scroll-margin-top:100px}nav button{flex:1;padding:14px 6px;font-size:16px;background:#2b323b}#tipos,#tarifas{display:flex;gap:8px}#tipos button,#tarifas button{flex:1;background:#2b323b}#tarifas{margin-bottom:8px}#tMenor[aria-pressed=true]{background:#2f7df6!important}#tMayor[aria-pressed=true]{background:#1f8a4c!important}.mayor{color:#6fd69a!important}#tipos button[aria-pressed=true],nav button[aria-pressed=true]{background:#2f7df6}
 #visor{aspect-ratio:4/3!important}
 #ficha{background:#1f252c;border-radius:12px;padding:14px;margin:12px 0}#ficha b{font-size:21px;display:block;word-break:break-word}
@@ -47,7 +47,8 @@ nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#prod
 #resumen{background:#1f252c;border-radius:12px;padding:14px;margin-bottom:8px}#resumen label{display:flex;gap:10px;align-items:center}
 #resumen input{color-scheme:dark;background:#2b323b;color:#fff}#totales div{display:flex;justify-content:space-between;padding:6px 0}#totales .t{font-size:22px;font-weight:700}
 button.peligro{background:#5a2323}
-#cuenta{order:8}#clientes{order:9}#fiado{margin-top:12px}
+#cuenta{order:8}#clientes{order:9}#fiado{margin-top:12px}#fiado[hidden]{display:none}#fiar{background:#a85f12}#fSug{display:grid;gap:6px}#fSug:empty{display:none}#fSug button{display:flex;justify-content:space-between;gap:10px;background:#2b323b;text-align:left;padding:12px}#fSug span{white-space:nowrap}
+#fSaldo div{display:flex;justify-content:space-between;padding:4px 0}#fSaldo .t{font-size:21px;font-weight:700}#fOk{background:#a85f12;word-break:break-word}
 #porCobrar,#cDeuda{font-size:24px;font-weight:700;margin:12px 0}#cBuscar{width:100%}.par{display:flex;gap:8px;margin-bottom:12px}.par button{flex:1}#mForm{margin-bottom:12px}
 #cVolver{margin:12px 0}#cLista li{cursor:pointer;align-items:center}#cLista .abrir{flex:1;min-width:0;background:none;padding:6px 0;text-align:left;word-break:break-word}#cLista strong,#cMovs strong{white-space:nowrap}
 #cLista li.actual{background:#1f252c;box-shadow:0 0 0 8px #1f252c;border-radius:4px}
@@ -102,25 +103,27 @@ button.peligro{background:#5a2323}
 <div id="visor"><video id="video" playsinline muted></video></div>
 <button id="iniciar" class="ancho">Activar cámara</button>
 <div id="estado" role="status"></div>
-<div id="ficha" hidden><div id="fFoto"></div><div><b id="fNombre"></b><span id="fDatos"></span></div></div>
+<div id="ficha" hidden><div id="fFoto"></div><div><b id="fTitulo"></b><span id="fDatos"></span></div></div>
 <section id="venta">
   <div id="tarifas" role="group" aria-label="Tipo de venta"><button id="tMenor">Por menor</button><button id="tMayor">Por mayor</button></div>
   <ul id="lista"></ul>
   <div id="cobro" hidden>
     <div id="total"><span>Total</span><span id="monto"></span></div>
-    <select id="pago" aria-label="Forma de pago"><option>Efectivo</option><option>Débito</option><option>Crédito</option><option>Transferencia</option><option>Fiado</option></select>
-    <div id="fiado" hidden>
-      <label>¿A quién se le fía?<select id="fCliente"></select></label>
-      <label id="fNuevoCaja" hidden>Nombre del cliente<input id="fNuevo" maxlength="80" autocomplete="off" placeholder="Ej: Sra. María"></label>
-      <div id="fSaldo" role="status"></div>
-    </div>
+    <select id="pago" aria-label="Forma de pago"><option>Efectivo</option><option>Débito</option><option>Crédito</option><option>Transferencia</option></select>
     <div id="efectivo">
       <label for="paga">¿Con cuánto paga? (opcional)</label>
       <input id="paga" type="number" inputmode="numeric" min="0" step="1" placeholder="Ej: 10000">
       <div id="billetes"></div><div id="vuelto" role="status"></div>
     </div>
     <label id="autoImp"><input type="checkbox" id="imprimirAuto" checked> Imprimir comprobante</label>
-    <button id="cobrar" class="ancho">Registrar venta</button>
+    <div id="acciones"><button id="cobrar">Registrar venta</button><button id="fiar"><span aria-hidden="true">👥</span> Agregar a fiados</button></div>
+    <form id="fiado" hidden>
+      <h2>Agregar a fiados</h2>
+      <label>¿A nombre de quién?<input id="fNombre" maxlength="80" autocomplete="off" placeholder="Escribe el nombre"></label>
+      <div id="fSug"></div>
+      <div id="fSaldo" role="status"></div>
+      <button id="fOk"></button><button type="button" id="fCancelar" class="sec">Cancelar</button>
+    </form>
     <button id="vaciar" class="sec ancho">Vaciar</button>
   </div>
 </section>
@@ -402,7 +405,7 @@ function pintar(){
 }
 function ficha(p){
   $('ficha').hidden=!p;if(!p)return;
-  $('fFoto').replaceChildren(verFoto(p.unidad||p.codigo,p.nombre));$('fNombre').textContent=p.nombre;$('fDatos').textContent=`${pesos(p.precio)} · ${textoStock(p)}`;
+  $('fFoto').replaceChildren(verFoto(p.unidad||p.codigo,p.nombre));$('fTitulo').textContent=p.nombre;$('fDatos').textContent=`${pesos(p.precio)} · ${textoStock(p)}`;
   const base=p.unidad?productos().get(p.unidad):p,falta=base&&faltaStock(base);
   $('fDatos').className=falta?'bajo':'';if(falta)$('fDatos').textContent+=p.stock<=0?' · Sin stock':' · Queda poco';
 }
@@ -632,26 +635,20 @@ $('cobrar').onclick=()=>{
   const pago=$('pago').value,efectivo=pago==='Efectivo',exacto=suma(carro),total=efectivo?redondear(exacto):exacto;
   const paga=efectivo?Number($('paga').value):0;
   if(paga&&paga<total)return estado(`Faltan ${pesos(total-paga)} para completar el pago.`);
-  const fiado=pago==='Fiado';let cliente,clienteNombre,nuevo=false;
-  if(fiado){
-    const s=$('fCliente').value;if(!s)return estado('Elige a quién se le fía.');
-    nuevo=s===NUEVO;clienteNombre=nuevo?$('fNuevo').value.trim():listaClientes().get(s).nombre;
-    if(!clienteNombre)return estado('Escribe el nombre del cliente.');
-    if(nuevo&&repetido(clienteNombre))return estado(`${clienteNombre} ya está en la lista. Elígelo ahí.`);
-    cliente=nuevo?nuevoId():s;
-  }
-  if(!confirm(`¿Registrar venta${carro.some(i=>i.mayor)?' con precio por mayor':''} por ${pesos(total)} (${fiado?'fiado a '+clienteNombre:pago})?`+(paga?`\nVuelto: ${pesos(paga-total)}`:'')))return;
-  const venta={accion:'venta',uid:nuevoId(),fecha:new Date().toISOString(),pago,paga,total,items:carro,...(fiado&&{cliente,clienteNombre})};
-  if(nuevo)cola.push({accion:'cliente',uid:nuevoId(),fecha:venta.fecha,id:cliente,nombre:clienteNombre,telefono:''});
-  cola.push(venta);guardar('nCola',cola);
-  carro=[];guardar('carro',carro);$('paga').value='';if(fiado){$('pago').value='Efectivo';$('fCliente').value='';$('fNuevo').value=''}tarifa='menor';guardar('tarifa',tarifa);ficha();
-  if(paga){$('ficha').hidden=false;$('fFoto').replaceChildren();$('fNombre').textContent=`Vuelto: ${pesos(paga-total)}`;
+  if(!confirm(`¿Registrar venta${carro.some(i=>i.mayor)?' con precio por mayor':''} por ${pesos(total)} (${pago})?`+(paga?`\nVuelto: ${pesos(paga-total)}`:'')))return;
+  registrar({pago,paga,total});
+  if(paga){$('ficha').hidden=false;$('fFoto').replaceChildren();$('fTitulo').textContent=`Vuelto: ${pesos(paga-total)}`;
     $('fDatos').textContent=`Total ${pesos(total)} · Pagó con ${pesos(paga)}`;$('fDatos').className=''}
+};
+function registrar(datos){
+  const venta={accion:'venta',uid:nuevoId(),fecha:new Date().toISOString(),items:carro,...datos};
+  cola.push(venta);guardar('nCola',cola);
+  carro=[];guardar('carro',carro);$('paga').value='';tarifa='menor';guardar('tarifa',tarifa);ficha();
   pintar();estado('Guardando venta…');enviar();enfocar();
   if(pc.matches&&$('imprimirAuto').checked)imprimir(venta);
-};
+}
 $('tMenor').onclick=()=>ponerTarifa('menor');$('tMayor').onclick=()=>ponerTarifa('mayor');
-$('pago').onchange=()=>{pintarVuelto();pintarFiado()};$('fCliente').onchange=()=>{pintarFiado();if($('fCliente').value===NUEVO)$('fNuevo').focus()};$('paga').oninput=pintarVuelto;
+$('pago').onchange=pintarVuelto;$('paga').oninput=pintarVuelto;
 function anular(v){
   if(!confirm(`¿Anular la venta de ${pesos(cobrado(v))}? Los productos vuelven al stock.`))return;
   cola.push({accion:'anular',uid:nuevoId(),fecha:new Date().toISOString(),venta:v.id,items:v.items,cliente:v.cliente,total:suma(v.items)});guardar('nCola',cola);
@@ -659,7 +656,7 @@ function anular(v){
 }
 $('reponer').onclick=()=>{soloReponer=!soloReponer;pintar()};
 $('vaciar').onclick=()=>{if(confirm('¿Vaciar esta venta?')){carro=[];guardar('carro',carro);ficha();pintar();estado('')}};
-const cambiar=m=>{modo=m;editando=null;diaElegido=null;clienteAbierto=null;clienteEditando=null;movTipo='';oirCliente();oir();scrollTo(0,0);ultimo='';soloReponer=false;ficha();
+const cambiar=m=>{modo=m;editando=null;fiando=false;diaElegido=null;clienteAbierto=null;clienteEditando=null;movTipo='';oirCliente();oir();scrollTo(0,0);ultimo='';soloReponer=false;ficha();
   estado({vender:'Escanea para vender',inventario:'Escanea para ver, crear o sumar stock',ventas:'',fiados:''}[m]);pintar();
   if(activa)$('video').play().catch(()=>{});enfocar()};
 $('mVender').onclick=()=>cambiar('vender');$('mInv').onclick=()=>cambiar('inventario');$('mVentas').onclick=()=>cambiar('ventas');$('mFiados').onclick=()=>cambiar('fiados');
@@ -742,14 +739,39 @@ function conPendientes(lista,cumple){
 }
 const abonosDelDia=()=>conPendientes(cuentasDia,x=>comoDia(new Date(x.fecha))===diaVisto()).filter(x=>x.tipo==='Abono'&&!x.anulada);
 const textoDeuda=n=>n>0?`Debe ${pesos(n)}`:n<0?`Tiene ${pesos(-n)} a favor`:'Al día';
-const NUEVO='nuevo';
+let fiando=false;
+/** Cliente cuyo nombre es igual al escrito, sin importar tildes ni mayúsculas. */
+const clienteEscrito=()=>{const n=simple($('fNombre').value.trim());return n?[...listaClientes().values()].find(c=>simple(c.nombre)===n):undefined};
 function pintarFiado(){
-  const si=$('pago').value==='Fiado',m=listaClientes(),s=$('fCliente'),antes=s.value;$('fiado').hidden=!si;if(!si)return;
-  const v=new Option('Elige un cliente','');v.disabled=true;
-  s.replaceChildren(v,new Option('＋ Cliente nuevo',NUEVO),...[...m.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(c=>new Option(c.nombre+(c.deuda>0?` (debe ${pesos(c.deuda)})`:''),c.id)));
-  s.value=antes===NUEVO||m.has(antes)?antes:'';$('fNuevoCaja').hidden=s.value!==NUEVO;
-  const c=m.get(s.value);$('fSaldo').textContent=c?`Debe ${pesos(c.deuda)}. Con esta venta quedará en ${pesos(c.deuda+suma(carro))}.`:'';
+  if(!carro.length)fiando=false;
+  $('fiado').hidden=!fiando;
+  for(const i of ['pago','acciones','vaciar'])$(i).hidden=fiando;
+  $('efectivo').hidden=fiando||$('pago').value!=='Efectivo';
+  if(!fiando)return;
+  const nombre=$('fNombre').value.trim(),n=simple(nombre),c=clienteEscrito(),total=suma(carro);
+  const l=c?[]:[...listaClientes().values()].filter(x=>simple(x.nombre).includes(n)).sort((a,b)=>b.deuda-a.deuda||a.nombre.localeCompare(b.nombre,'es')).slice(0,6);
+  $('fSug').replaceChildren(...l.map(x=>{const b=el('button');b.type='button';b.append(el('div',x.nombre),el('span',textoDeuda(x.deuda),x.deuda>0?'bajo':''));
+    b.onclick=()=>{$('fNombre').value=x.nombre;pintarFiado();$('fOk').focus()};return b}));
+  const fila=(a,b,k)=>{const d=el('div',null,k);d.append(el('span',a),el('span',b));return d};
+  $('fSaldo').replaceChildren(...!nombre?[]:[c?fila(c.deuda<0?'Tiene a favor':'Debe hoy',pesos(Math.abs(c.deuda))):fila('Cliente nuevo',''),
+    fila('Esta venta',pesos(total)),fila('Quedará debiendo',pesos((c?.deuda||0)+total),'t')]);
+  $('fOk').disabled=!nombre;
+  $('fOk').textContent=!nombre?'Escribe o elige un nombre':c?`Fiar ${pesos(total)} a ${c.nombre}`:`Crear a ${nombre} y fiarle ${pesos(total)}`;
 }
+$('fiar').onclick=()=>{fiando=true;$('fNombre').value='';estado('');pintarFiado();$('fiado').scrollIntoView({block:'nearest'});$('fNombre').focus()};
+$('fCancelar').onclick=()=>{fiando=false;pintar();enfocar()};
+$('fNombre').oninput=pintarFiado;
+$('fiado').onsubmit=e=>{
+  e.preventDefault();const nombre=$('fNombre').value.trim(),c=clienteEscrito();if(!nombre||!carro.length)return;
+  const parecido=c?null:[...listaClientes().values()].find(x=>simple(x.nombre).includes(simple(nombre)));
+  if(parecido&&!confirm(`Ya tienes a ${parecido.nombre} en la lista. ¿Crear a ${nombre} como otra persona?`))return;
+  const cliente=c?.id||nuevoId(),clienteNombre=c?.nombre||nombre;
+  if(!c)cola.push({accion:'cliente',uid:nuevoId(),fecha:new Date().toISOString(),id:cliente,nombre,telefono:''});
+  fiando=false;registrar({pago:'Fiado',paga:0,total:suma(carro),cliente,clienteNombre});
+  ficha();$('ficha').hidden=false;$('fFoto').replaceChildren();$('fNombre').value='';
+  $('fTitulo').textContent=`Fiado a ${clienteNombre}`;
+  $('fDatos').textContent=`Ahora debe ${pesos(listaClientes().get(cliente)?.deuda??0)}`;$('fDatos').className='bajo';
+};
 function pintarFiados(){
   pintarFiado();
   const si=modo==='fiados',m=listaClientes(),c=m.get(clienteAbierto);if(!c){clienteAbierto=null;movTipo=''}
