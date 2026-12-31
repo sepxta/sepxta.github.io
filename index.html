@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14181d"><title>Escáner a planilla</title>
+<meta name="theme-color" content="#14181d"><title>Punto de venta</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
 <style>
 [hidden]{display:none!important}
@@ -18,15 +18,41 @@ button.sec{background:#2b323b;font-weight:500}
 .ancho{width:100%;margin-top:12px}
 form{display:flex;gap:8px;margin-top:12px}input{flex:1;min-width:0}
 #estado{min-height:1.5em;margin:14px 0}
-ul{list-style:none;padding:0;margin:0 0 16px}
+ul{list-style:none;padding:0;margin:0 0 12px}
+nav{display:flex;gap:8px;margin-bottom:12px}nav button{flex:1;background:#2b323b}nav button[aria-pressed=true]{background:#2f7df6}
+#visor{aspect-ratio:4/3!important}
+#ficha{background:#1f252c;border-radius:12px;padding:14px;margin:12px 0}#ficha b{font-size:21px;display:block;word-break:break-word}
+.bajo{color:#ffb454}#total{display:flex;justify-content:space-between;font-size:24px;font-weight:700;margin:12px 0}
+li .cant{display:flex;align-items:center;gap:10px;color:#f1f3f5!important}li .cant button{width:44px;height:44px;padding:0;background:#2b323b;font-size:20px}
+li small{display:block;color:#a9b3bf}
+#producto{display:grid;gap:12px;background:#1f252c;border-radius:12px;padding:14px}#producto label{display:grid;gap:6px}
+select{font:inherit;padding:14px;border-radius:10px;border:0;width:100%}h2{margin:0;font-size:20px}
 li{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2b323b}
 li span:first-child{word-break:break-all}li span:last-child{color:#a9b3bf;white-space:nowrap}
 </style></head><body><main>
+<nav><button id="mVender">Vender</button><button id="mInv">Inventario</button></nav>
 <div id="visor"><video id="video" playsinline muted></video></div>
 <button id="iniciar" class="ancho">Activar cámara</button>
 <div id="estado" role="status"></div>
-<form id="manual"><input id="texto" aria-label="Código" placeholder="O escribe el código" autocomplete="off"><button>Enviar</button></form>
-<ul id="lista"></ul>
+<div id="ficha" hidden><b id="fNombre"></b><span id="fDatos"></span></div>
+<form id="producto" hidden>
+  <h2 id="pTitulo"></h2>
+  <label>Nombre<input id="pNombre" required maxlength="200" autocomplete="off" placeholder="Ej: Arroz 1 kg"></label>
+  <label>Precio de venta ($)<input id="pPrecio" required type="number" inputmode="numeric" min="0" step="1"></label>
+  <label><span id="pCantTxt"></span><input id="pCant" required type="number" inputmode="numeric" min="0" step="1"></label>
+  <button>Guardar</button><button type="button" id="pCancelar" class="sec">Cancelar</button>
+</form>
+<form id="manual"><input id="texto" aria-label="Código" placeholder="O escribe el código" autocomplete="off"><button>Buscar</button></form>
+<section id="venta">
+  <ul id="lista"></ul>
+  <div id="cobro" hidden>
+    <div id="total"><span>Total</span><span id="monto"></span></div>
+    <select id="pago" aria-label="Forma de pago"><option>Efectivo</option><option>Débito</option><option>Crédito</option><option>Transferencia</option></select>
+    <button id="cobrar" class="ancho">Registrar venta</button>
+    <button id="vaciar" class="sec ancho">Vaciar</button>
+  </div>
+</section>
+<ul id="inventario" hidden></ul>
 <button id="conectar" class="sec ancho">Conectar planilla</button>
 <form id="pegar" hidden><input id="url" aria-label="URL de la planilla" placeholder="O pega la URL aquí" autocomplete="off"><button>Guardar</button></form>
 </main>
@@ -38,37 +64,77 @@ const $=id=>document.getElementById(id);
 const leerDato=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
 const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const ES_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
-let destino=leerDato('destino',''), cola=leerDato('cola',[]), historial=leerDato('historial',[]);
-let conectando=false, enviando=false, activa=false, audio, ultimo='', visto=0;
+let destino=leerDato('destino',''), cola=leerDato('cola',[]), catalogo=leerDato('catalogo',[]), carro=leerDato('carro',[]);
+let modo='vender', conectando=false, enviando=false, activa=false, editando=null, audio, ultimo='', visto=0, sincronizado=0;
 
 const estado=t=>$('estado').textContent=t;
+const pesos=n=>'$'+Math.round(n).toLocaleString('es-CL');
+const nuevoId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+
+/** Catálogo de la planilla más lo que todavía está pendiente de envío. */
+function productos(){
+  const m=new Map(catalogo.map(p=>[p.codigo,{...p}]));
+  for(const o of cola){
+    if(o.accion==='venta')for(const i of o.items){const p=m.get(i.codigo);if(p)p.stock-=i.cantidad}
+    if(o.accion==='producto'){const p=m.get(o.codigo);
+      m.set(o.codigo,{codigo:o.codigo,nombre:o.nombre,precio:o.precio,stock:(p?.stock||0)+o.cantidad})}
+  }
+  return m;
+}
 function pintar(){
-  const pendientes=new Set(cola.map(c=>c.uid));
-  $('lista').replaceChildren(...historial.map(h=>{
-    const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
-    a.textContent=h.codigo;b.textContent=pendientes.has(h.uid)?'Pendiente':'✓ En planilla';li.append(a,b);return li}));
+  const m=productos(), vender=modo==='vender';
+  $('mVender').setAttribute('aria-pressed',vender);$('mInv').setAttribute('aria-pressed',!vender);
+  $('producto').hidden=!editando;$('manual').hidden=!!editando;
+  $('venta').hidden=!vender||!!editando;$('inventario').hidden=vender||!!editando;
+  $('lista').replaceChildren(...carro.map(i=>{
+    const p=m.get(i.codigo),li=el('li'),a=el('div',i.nombre),c=el('div',null,'cant');
+    a.append(el('small',`${pesos(i.precio)} c/u · ${pesos(i.precio*i.cantidad)}`));
+    if(p&&i.cantidad>p.stock)a.append(el('small',`Solo quedan ${p.stock} en stock`,'bajo'));
+    const menos=el('button','−'),mas=el('button','+');
+    menos.setAttribute('aria-label','Quitar uno');mas.setAttribute('aria-label','Agregar uno');
+    menos.onclick=()=>{if(--i.cantidad<1)carro=carro.filter(x=>x!==i);guardar('carro',carro);pintar()};
+    mas.onclick=()=>{i.cantidad++;guardar('carro',carro);pintar()};
+    c.append(menos,el('span',i.cantidad),mas);li.append(a,c);return li}));
+  $('cobro').hidden=!carro.length;$('monto').textContent=pesos(carro.reduce((t,i)=>t+i.precio*i.cantidad,0));
+  $('inventario').replaceChildren(...[...m.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(p=>{
+    const li=el('li'),a=el('div',p.nombre),b=el('button','Editar','sec');a.append(el('small',`${pesos(p.precio)} · Stock: ${p.stock}`,p.stock<=0?'bajo':''));
+    b.onclick=()=>abrirProducto(p.codigo);li.append(a,b);return li}));
+  $('conectar').hidden=!!editando;
   $('conectar').textContent=conectando?'Cancelar':destino?'Cambiar planilla':'Conectar planilla';
   $('pegar').hidden=!conectando;
 }
-
+function ficha(p){
+  $('ficha').hidden=!p;if(!p)return;
+  $('fNombre').textContent=p.nombre;$('fDatos').textContent=`${pesos(p.precio)} · Stock: ${p.stock}`;
+  $('fDatos').className=p.stock<=0?'bajo':'';
+}
+async function pedir(datos){
+  // text/plain evita la consulta previa CORS, que Apps Script no responde
+  const r=await fetch(destino,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(datos),signal:AbortSignal.timeout(30000)});
+  const d=await r.json();
+  if(!d.ok)throw Object.assign(new Error(d.error),{rechazo:true});
+  return d;
+}
 async function enviar(){
-  if(enviando||!cola.length||!destino)return; enviando=true;
+  if(enviando||!destino)return;
+  if(!cola.length&&(document.hidden||Date.now()-sincronizado<30000))return;
+  enviando=true;const habia=cola.length;
   try{
-    while(cola.length){
-      // text/plain evita la consulta previa CORS, que Apps Script no responde
-      const r=await fetch(destino,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify(cola[0]),signal:AbortSignal.timeout(30000)});
-      const d=await r.json(); if(!d.ok)throw new Error(d.error||'La planilla rechazó el código');
-      cola.shift();guardar('cola',cola);pintar();
-    }
-    estado('✓ Todo guardado en la planilla');
+    let d;
+    while(cola.length){d=await pedir(cola[0]);cola.shift();guardar('cola',cola);
+      if(d.productos){catalogo=d.productos;guardar('catalogo',catalogo)}}
+    if(!d?.productos){d=await pedir({accion:'catalogo'});catalogo=d.productos;guardar('catalogo',catalogo)}
+    sincronizado=Date.now();if(habia)estado('✓ Guardado en la planilla');pintar();
   }catch(e){
-    estado(`No se pudo enviar. Pendientes: ${cola.length}. `+
-      (navigator.onLine?'Se reintentará; si sigue, revisa la implementación del script.':'Se enviarán al volver internet.'));
+    if(e.rechazo)estado('La planilla respondió: '+e.message+'. Revisa que el script esté actualizado.');
+    else estado((cola.length?`Pendientes de enviar: ${cola.length}. `:'')+(navigator.onLine?'No se pudo conectar con la planilla; se reintentará.':'Sin internet: se usa el último stock conocido.'));
   }
   enviando=false;
 }
-setInterval(enviar,8000);addEventListener('online',enviar);
+setInterval(enviar,8000);addEventListener('online',()=>{sincronizado=0;enviar()});
+document.addEventListener('visibilitychange',enviar);
 
 function aviso(){
   navigator.vibrate?.(80);
@@ -79,20 +145,58 @@ function aviso(){
 function conectarA(t){
   t=t.trim();
   if(!ES_URL.test(t)){estado('Ese no es el QR de la planilla. La URL debe terminar en /exec.');return}
+  if(t!==destino){catalogo=[];guardar('catalogo',catalogo);sincronizado=0}
   destino=t;guardar('destino',t);conectando=false;aviso();estado('Planilla conectada. Ya puedes escanear.');pintar();enviar();
 }
-function recibir(codigo,tipo){
+function recibir(codigo){
   if(conectando)return conectarA(codigo);
-  if(ES_URL.test(codigo)&&!destino)return conectarA(codigo);
-  if(codigo===destino)return;
-  const uid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
-  cola.push({uid,codigo,tipo,fecha:new Date().toISOString()});guardar('cola',cola);
-  historial=[{uid,codigo},...historial].slice(0,30);guardar('historial',historial);
-  aviso();pintar();
-  if(destino){estado('Enviando…');enviar()}else estado('Código guardado. Falta conectar la planilla.');
+  if(ES_URL.test(codigo)){if(!destino)conectarA(codigo);return}
+  if(editando)return;
+  if(!destino)return estado('Primero conecta tu planilla.');
+  aviso();
+  const p=productos().get(codigo);
+  if(modo!=='vender')return abrirProducto(codigo);
+  if(!p){
+    if(!sincronizado&&!catalogo.length)return estado('Todavía se está cargando el inventario. Intenta de nuevo.');
+    return abrirProducto(codigo);
+  }
+  agregarAlCarro(p);
 }
+function agregarAlCarro(p){
+  const i=carro.find(x=>x.codigo===p.codigo);
+  if(i)i.cantidad++;else carro.unshift({codigo:p.codigo,nombre:p.nombre,precio:p.precio,cantidad:1});
+  guardar('carro',carro);ficha(p);estado('Agregado a la venta');pintar();
+}
+function abrirProducto(codigo){
+  const p=productos().get(codigo);editando=codigo;ficha(p);
+  $('pTitulo').textContent=p?'Editar producto':'Producto nuevo: '+codigo;
+  $('pNombre').value=p?.nombre??'';$('pPrecio').value=p?.precio??'';
+  $('pCantTxt').textContent=p?'Unidades que llegaron (se suman al stock)':'Stock inicial';$('pCant').value=p?0:'';
+  estado('');pintar();$('producto').scrollIntoView({block:'nearest'});
+}
+const cerrarProducto=()=>{editando=null;ficha();pintar()};
+$('pCancelar').onclick=cerrarProducto;
+$('producto').onsubmit=e=>{
+  e.preventDefault();const codigo=editando,nuevo=!productos().has(codigo),nombre=$('pNombre').value.trim();
+  if(!nombre)return;
+  cola.push({accion:'producto',uid:nuevoId(),fecha:new Date().toISOString(),codigo,nombre,
+    precio:Number($('pPrecio').value),cantidad:Number($('pCant').value)});guardar('cola',cola);
+  document.activeElement?.blur();cerrarProducto();const p=productos().get(codigo);
+  carro.forEach(i=>{if(i.codigo===codigo){i.nombre=p.nombre;i.precio=p.precio}});guardar('carro',carro);
+  if(nuevo&&modo==='vender')agregarAlCarro(p);else{ficha(p);pintar()}
+  estado('Guardando…');enviar();
+};
+$('cobrar').onclick=()=>{
+  const total=carro.reduce((t,i)=>t+i.precio*i.cantidad,0);
+  if(!confirm(`¿Registrar venta por ${pesos(total)} (${$('pago').value})?`))return;
+  cola.push({accion:'venta',uid:nuevoId(),fecha:new Date().toISOString(),pago:$('pago').value,items:carro});guardar('cola',cola);
+  carro=[];guardar('carro',carro);ficha();pintar();estado('Guardando venta…');enviar();
+};
+$('vaciar').onclick=()=>{if(confirm('¿Vaciar esta venta?')){carro=[];guardar('carro',carro);ficha();pintar();estado('')}};
+const cambiar=m=>{modo=m;editando=null;ultimo='';ficha();estado(m==='vender'?'Escanea para vender':'Escanea para ver, crear o sumar stock');pintar()};
+$('mVender').onclick=()=>cambiar('vender');$('mInv').onclick=()=>cambiar('inventario');
 
-$('manual').onsubmit=e=>{e.preventDefault();const t=$('texto').value.trim();if(t){recibir(t,'manual');$('texto').value=''}};
+$('manual').onsubmit=e=>{e.preventDefault();const t=$('texto').value.trim();if(t){$('texto').value='';recibir(t)}};
 $('pegar').onsubmit=e=>{e.preventDefault();conectarA($('url').value)};
 $('conectar').onclick=()=>{conectando=!conectando;ultimo='';pintar();
   estado(conectando?'Escanea el QR que muestra la planilla en el PC.':'');
@@ -124,7 +228,7 @@ async function leer(){
     const [c]=await detector.detect($('video'));fallas=0;
     if(c?.rawValue){
       // El mismo código cuenta otra vez solo si salió de cámara 1,5 s
-      if(c.rawValue!==ultimo||Date.now()-visto>1500)recibir(c.rawValue,c.format);
+      if(c.rawValue!==ultimo||Date.now()-visto>1500)recibir(c.rawValue);
       ultimo=c.rawValue;visto=Date.now();
     }
   }catch(e){if(++fallas===10)estado('El lector no está funcionando: '+e.message)}
