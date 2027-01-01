@@ -21,17 +21,21 @@ form{display:flex;gap:8px;margin-top:12px}input{flex:1;min-width:0}
 ul{list-style:none;padding:0;margin:0 0 12px}
 nav{display:flex;gap:8px;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;position:sticky;top:0;z-index:5;background:#14181d;border-bottom:1px solid #2b323b}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px}nav i{font-style:normal;font-size:20px;line-height:1.1}
-#acciones{display:grid;gap:8px;margin-top:12px;position:sticky;bottom:0;z-index:3;background:#14181d;padding:8px 0}
-#visor{margin-top:12px}#producto{scroll-margin-top:100px}nav button{flex:1;padding:14px 6px;font-size:16px;background:#2b323b}#tarifas{display:flex;gap:8px}#tarifas button{flex:1;background:#2b323b}#tarifas{margin-bottom:8px}#tMenor[aria-pressed=true]{background:#2f7df6!important}#tMayor[aria-pressed=true]{background:#1f8a4c!important}.mayor{color:#6fd69a!important}nav button[aria-pressed=true]{background:#2f7df6}
+#acciones{display:grid;gap:8px;margin-top:4px}
+#visor{margin-top:12px}#producto{scroll-margin-top:100px}nav button{flex:1;padding:14px 6px;font-size:16px;background:#2b323b}#tarifas{display:flex;gap:4px;background:#1f252c;padding:4px;border-radius:12px;margin-bottom:8px}#tarifas button{flex:1;background:transparent;color:#c3ccd6;padding:8px 10px;font-size:15px;border-radius:8px}#tMenor[aria-pressed=true]{background:#2f7df6!important;color:#fff}#tMayor[aria-pressed=true]{background:#1f8a4c!important;color:#fff}.mayor{color:#6fd69a!important}nav button[aria-pressed=true]{background:#2f7df6}
 #visor{aspect-ratio:4/3!important}
 #ficha{background:#1f252c;border-radius:12px;padding:14px;margin:12px 0}#ficha b{font-size:21px;display:block;word-break:break-word}
-.bajo{color:#ffb454}#total{display:flex;justify-content:space-between;font-size:24px;font-weight:700;margin:12px 0}
-li .cant{display:flex;align-items:center;gap:10px;color:#f1f3f5!important}li .cant button{width:44px;height:44px;padding:0;background:#2b323b;font-size:20px}
+.bajo{color:#ffb454}#cobro{background:#1f252c;border-radius:14px;padding:12px 14px;display:grid;gap:10px}#cobroNormal{display:grid;gap:10px}#total{display:flex;justify-content:space-between;align-items:baseline;font-size:24px;font-weight:700;margin:0}
+#pago{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pago button{background:#2b323b;color:#c3ccd6;padding:10px 4px;font-size:14px;font-weight:600;border-radius:9px;white-space:nowrap}#pago button[aria-pressed=true]{background:#2f7df6;color:#fff}
+@media(max-width:359px){#pago{grid-template-columns:repeat(2,1fr)}}
+li .cant{display:flex;align-items:center;gap:5px;color:#f1f3f5!important;flex:none}li .cant button{width:36px;height:36px;padding:0;background:#2b323b;font-size:19px;border-radius:8px}
 li small{display:block;color:#a9b3bf}
+#lista{scrollbar-width:thin;scrollbar-color:#3a434e transparent}#lista li.item{align-items:flex-start;gap:10px;padding:10px 0}#lista .foto{width:44px;height:44px;font-size:18px}.itemCuerpo{flex:1;min-width:0;display:grid;gap:6px}.itemCab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.itemNom{font-size:16px;font-weight:600;line-height:1.25;word-break:break-word}.itemSub{font-size:17px;font-weight:700;white-space:nowrap}.itemPie{display:flex;justify-content:space-between;align-items:center;gap:8px}.itemMeta{min-width:0;font-size:14px;color:#a9b3bf;line-height:1.3}.itemMeta em{font-style:normal;font-weight:600}.itemAviso{font-size:13px;line-height:1.3}
 #acceso{width:calc(100% - 32px);max-width:420px;margin:8vh auto;padding:20px}#acceso p{margin:0;color:#a9b3bf}
-#producto,#acceso,#cForm,#mForm,#fiado{display:grid;gap:12px;background:#1f252c;border-radius:12px;padding:14px}#producto label,#acceso label,#cForm label,#mForm label,#fiado label{display:grid;gap:6px}
-#efectivo{display:grid;gap:8px;margin-top:12px}#billetes{display:flex;gap:8px}#billetes button{flex:1;background:#2b323b;padding:12px 4px}
-#vuelto{font-size:24px;font-weight:700;min-height:1.3em}.anulada{opacity:.55;text-decoration:line-through}
+#producto,#acceso,#cForm,#mForm{display:grid;gap:12px;background:#1f252c;border-radius:12px;padding:14px}#fiado{display:grid;gap:10px;margin:0;padding:0;background:none}#producto label,#acceso label,#cForm label,#mForm label,#fiado label{display:grid;gap:6px}
+#efectivo{display:grid;gap:8px;margin:0}#pagaFila{display:flex;align-items:center;gap:10px}#pagaFila label{white-space:nowrap;font-size:15px;color:#c3ccd6}#pagaFila input{padding:10px 12px;font-size:17px;font-weight:600}#billetes{display:flex;flex-wrap:wrap;gap:6px}#billetes button{flex:1;background:#2b323b;color:#f1f3f5;padding:9px 4px;font-size:14px;font-weight:600;border-radius:8px;white-space:nowrap}#billetes button[aria-pressed=true]{background:#36506f;outline:2px solid #2f7df6}
+#vuelto{font-size:19px;font-weight:700;background:#14181d;border-radius:10px;padding:9px 12px}#vuelto:empty{display:none}.anulada{opacity:.55;text-decoration:line-through}
+#cobrar{width:100%;padding:14px;font-size:18px;border-radius:11px}#secAcc{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}#secAcc button{padding:11px 10px;font-size:15px}
 select{font:inherit;padding:14px;border-radius:10px;border:0;width:100%}h2{margin:0;font-size:20px}
 li{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2b323b}
 li span:first-child{word-break:break-all}li span:last-child{color:#a9b3bf;white-space:nowrap}
@@ -47,7 +51,7 @@ nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#prod
 #resumen{background:#1f252c;border-radius:12px;padding:14px;margin-bottom:8px}#resumen label{display:flex;gap:10px;align-items:center}
 #resumen input{color-scheme:dark;background:#2b323b;color:#fff}#totales div{display:flex;justify-content:space-between;padding:6px 0}#totales .t{font-size:22px;font-weight:700}
 button.peligro{background:#5a2323}
-#cuenta{order:8}#clientes{order:9}#fiado{margin-top:12px}#fiado[hidden]{display:none}#fiar{background:#a85f12}#fSug{display:grid;gap:6px}#fSug:empty{display:none}#fSug button{display:flex;justify-content:space-between;gap:10px;background:#2b323b;text-align:left;padding:12px}#fSug span{white-space:nowrap}
+#cuenta{order:8}#clientes{order:9}#fiado[hidden]{display:none}#fiar{background:#a85f12}#fSug{display:grid;gap:6px}#fSug:empty{display:none}#fSug button{display:flex;justify-content:space-between;gap:10px;background:#2b323b;text-align:left;padding:12px}#fSug span{white-space:nowrap}
 #fSaldo div{display:flex;justify-content:space-between;padding:4px 0}#fSaldo .t{font-size:21px;font-weight:700}#fOk{background:#a85f12;word-break:break-word}
 #porCobrar,#cDeuda{font-size:24px;font-weight:700;margin:12px 0}#cBuscar{width:100%}.par{display:flex;gap:8px;margin-bottom:12px}.par button{flex:1}#mForm{margin-bottom:12px}
 #cVolver{margin:12px 0}#cLista li{cursor:pointer;align-items:center}#cLista .abrir{flex:1;min-width:0;background:none;padding:6px 0;text-align:left;word-break:break-word}#cLista strong,#cMovs strong{white-space:nowrap}
@@ -61,13 +65,13 @@ button.peligro{background:#5a2323}
   nav{grid-column:1/-1;margin-bottom:14px}nav button{flex:none;width:190px;flex-direction:row;justify-content:center;gap:10px}
   #manual{position:sticky;top:70px;z-index:4;background:#14181d;padding:6px 0 10px}
   #izq{display:block;grid-column:1;grid-row:2}#der{display:flex;flex-direction:column;grid-column:2;grid-row:2;position:sticky;top:84px;max-height:calc(100vh - 96px);overflow:auto}
-  #venta{display:flex;flex-direction:column;min-height:0;flex:1}#lista{overflow:auto;min-height:90px;flex:0 1 auto;margin-bottom:8px;padding-right:4px}#estado,#ficha,#tarifas,#cobro,#cuenta{flex:none}
-  #ficha{margin:8px 0;padding:10px}#fFoto .foto{width:56px;height:56px}#total{margin:8px 0}#efectivo{margin-top:8px}
-  #acciones{position:static;margin-top:8px;padding:0;grid-template-columns:1fr 1fr}#acciones button{padding:12px 8px;font-size:15px}#vaciar{margin-top:8px;padding:11px}
-  #visor,#iniciar,#halladas{display:none!important}#manual{margin-top:0}#estado{margin-top:0}
+  #venta{display:flex;flex-direction:column;min-height:0;flex:1}#lista{overflow:auto;min-height:120px;flex:0 1 auto;margin-bottom:8px;padding-right:4px}#estado,#ficha,#tarifas,#cobro,#cuenta{flex:none}
+  #estado{margin:0 0 8px;min-height:1.2em;font-size:15px;color:#a9b3bf}main.conCarro #ficha{display:none}
+  #ficha{margin:0 0 10px;padding:12px}#fFoto .foto{width:56px;height:56px}
+  #visor,#iniciar,#halladas{display:none!important}#manual{margin-top:0}
   #tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:10px;align-items:stretch}
   #tarjetas[hidden]{display:none!important}
-  #autoImp{display:flex;gap:10px;align-items:center;margin-top:10px}#autoImp input{flex:none;width:22px;height:22px}
+  #autoImp{display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:#c3ccd6}#autoImp input{flex:none;width:20px;height:20px}
   #producto{max-width:760px}button{cursor:pointer}
   #cVolver{display:none}#clientes{max-width:760px}
   main.ancha{grid-template-columns:1fr 200px}
@@ -78,7 +82,7 @@ button.peligro{background:#5a2323}
 .tarjeta .lote,.hallada .lote{background:#2d3f57;border-radius:0;padding:11px 10px;font-size:15px;display:flex;justify-content:space-between;gap:8px}.tarjeta .lote:hover{background:#3a5170}
 .tarjeta .cuenta{position:absolute;top:8px;right:8px;background:#1f8a4c;color:#fff;font-weight:700;border-radius:20px;padding:4px 11px;box-shadow:0 1px 5px #0008}
 .hallada{flex-direction:column;gap:8px}.hallada .lote{border-radius:10px}
-li .cant input{width:66px;height:44px;padding:4px;text-align:center;font-weight:700;font-size:18px;flex:none;-moz-appearance:textfield}li .cant input::-webkit-inner-spin-button{display:none}li .cant{gap:6px}
+li .cant input{width:58px;height:36px;padding:2px 4px;text-align:center;font-weight:700;font-size:16px;border-radius:8px;flex:none;-moz-appearance:textfield}li .cant input::-webkit-inner-spin-button{display:none}
 #producto{background:none;padding:0;gap:14px}.bloque{display:grid;gap:12px;background:#1f252c;border-radius:14px;padding:16px}.bloque h3{margin:0;font-size:18px}.bloque[hidden]{display:none}
 .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}.dos button{background:#2b323b}.dos button[aria-pressed=true]{background:#2f7df6}#pBotones button:first-child{background:#2f7df6}
 #pBotones{position:sticky;bottom:0;background:#14181d;padding:10px 0 calc(12px + env(safe-area-inset-bottom));z-index:3;border-top:1px solid #2b323b;box-shadow:0 12px 0 #14181d}.frase{color:#6fd69a;min-height:1.2em}#pError{color:#ffb454;font-weight:600}#pError:empty{display:none}#pHoy{font-size:20px;font-weight:700;margin-bottom:10px}
@@ -116,18 +120,28 @@ li .cant input{width:66px;height:44px;padding:4px;text-align:center;font-weight:
 <div id="estado" role="status"></div>
 <div id="ficha" hidden><div id="fFoto"></div><div><b id="fTitulo"></b><span id="fDatos"></span></div></div>
 <section id="venta">
-  <div id="tarifas" role="group" aria-label="Tipo de venta"><button id="tMenor">Por menor</button><button id="tMayor">Por mayor</button></div>
+  <div id="tarifas" role="group" aria-label="Tipo de venta"><button type="button" id="tMenor">Por menor</button><button type="button" id="tMayor">Por mayor</button></div>
   <ul id="lista"></ul>
   <div id="cobro" hidden>
     <div id="total"><span>Total</span><span id="monto"></span></div>
-    <select id="pago" aria-label="Forma de pago"><option>Efectivo</option><option>Débito</option><option>Crédito</option><option>Transferencia</option></select>
-    <div id="efectivo">
-      <label for="paga">¿Con cuánto paga? (opcional)</label>
-      <input id="paga" type="number" inputmode="numeric" min="0" step="1" placeholder="Ej: 10000">
-      <div id="billetes"></div><div id="vuelto" role="status"></div>
+    <div id="cobroNormal">
+      <div id="pago" role="group" aria-label="Forma de pago">
+        <button type="button" data-pago="Efectivo">Efectivo</button>
+        <button type="button" data-pago="Débito">Débito</button>
+        <button type="button" data-pago="Crédito">Crédito</button>
+        <button type="button" data-pago="Transferencia">Transf.</button>
+      </div>
+      <div id="efectivo">
+        <div id="pagaFila"><label for="paga">Paga con</label><input id="paga" type="number" inputmode="numeric" min="0" step="1" placeholder="Opcional"></div>
+        <div id="billetes"></div>
+        <div id="vuelto" role="status"></div>
+      </div>
+      <label id="autoImp"><input type="checkbox" id="imprimirAuto" checked> Imprimir comprobante</label>
+      <div id="acciones">
+        <button id="cobrar">Cobrar</button>
+        <div id="secAcc"><button id="fiar"><span aria-hidden="true">👥</span> Fiar</button><button id="vaciar" class="sec">Vaciar</button></div>
+      </div>
     </div>
-    <label id="autoImp"><input type="checkbox" id="imprimirAuto" checked> Imprimir comprobante</label>
-    <div id="acciones"><button id="cobrar">Registrar venta</button><button id="fiar"><span aria-hidden="true">👥</span> Agregar a fiados</button></div>
     <form id="fiado" hidden>
       <h2>Agregar a fiados</h2>
       <label>¿A nombre de quién?<input id="fNombre" maxlength="80" autocomplete="off" placeholder="Escribe el nombre"></label>
@@ -135,7 +149,6 @@ li .cant input{width:66px;height:44px;padding:4px;text-align:center;font-weight:
       <div id="fSaldo" role="status"></div>
       <button id="fOk"></button><button type="button" id="fCancelar" class="sec">Cancelar</button>
     </form>
-    <button id="vaciar" class="sec ancho">Vaciar</button>
   </div>
 </section>
 <section id="cuenta" hidden>
@@ -230,7 +243,7 @@ const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const ES_PLANILLA=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
 let cola=leerDato('nCola',[]), catalogo=leerDato('nCatalogo',[]), cajas=leerDato('nCajas',[]), carro=leerDato('carro',[]), ventas=[], clientes=leerDato('nClientes',[]), cuentasDia=[], movs=[];
 let clienteAbierto=null, clienteEditando=null, movTipo='';
-let tarifa=leerDato('tarifa','menor');
+let tarifa=leerDato('tarifa','menor'), pago='Efectivo';
 let modo='vender', enviando=false, activa=false, editando=null, esCaja=false, soloReponer=false, audio, ultimo='', visto=0, sincronizado=false;
 // undefined: revisando la sesión guardada · null: hay que entrar
 let usuario=leerDato('sesion',false)?undefined:null, diaElegido=null;
@@ -348,14 +361,29 @@ function pintarResumen(lv){
 const suma=items=>items.reduce((t,i)=>t+i.precio*i.cantidad,0);
 /** En efectivo se redondea a la decena: terminados en 1 a 5 bajan, 6 a 9 suben. */
 const redondear=n=>{const r=n%10;return r<=5?n-r:n+10-r};
+function billetesPara(total){
+  if(total<=0)return [1000,2000,5000];
+  const s=new Set([1000,2000,5000,10000,20000].filter(b=>b>total));
+  for(const paso of total>=20000?[5000,10000,20000,50000,100000]:[5000,10000,20000]){
+    const sig=Math.ceil(total/paso)*paso;
+    if(sig>total)s.add(sig);
+  }
+  return [...s].sort((a,b)=>a-b).slice(0,3);
+}
 function pintarVuelto(){
-  const efectivo=$('pago').value==='Efectivo',total=redondear(suma(carro)),paga=Number($('paga').value);
+  const efectivo=pago==='Efectivo',exacto=suma(carro),total=efectivo?redondear(exacto):exacto,paga=Number($('paga').value);
+  document.querySelectorAll('#pago button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pago===pago));
+  $('cobrar').textContent=carro.length?`Cobrar ${pesos(total)}`:'Cobrar';
   $('efectivo').hidden=!efectivo;$('vuelto').className='';
-  $('billetes').replaceChildren(...[5000,10000,20000].map(b=>{const x=el('button',pesos(b));
-    x.onclick=()=>{$('paga').value=b;pintarVuelto()};return x}));
-  if(!paga){$('vuelto').textContent=total!==suma(carro)?`En efectivo: ${pesos(total)}`:'';return}
-  $('vuelto').textContent=paga<total?`Faltan ${pesos(total-paga)}`:`Vuelto: ${pesos(paga-total)}`;
-  if(paga<total)$('vuelto').className='bajo';
+  if(!efectivo){$('vuelto').textContent='';return}
+  const ex=el('button','Exacto');ex.type='button';ex.setAttribute('aria-pressed',paga===total&&total>0);
+  ex.onclick=()=>{$('paga').value=paga===total?'':total;pintarVuelto()};
+  $('billetes').replaceChildren(ex,...billetesPara(total).map(b=>{const x=el('button',pesos(b));x.type='button';
+    x.setAttribute('aria-pressed',paga===b);x.onclick=()=>{$('paga').value=b;pintarVuelto()};return x}));
+  if(!paga){$('vuelto').textContent=total!==exacto?`En efectivo: ${pesos(total)}`:'';return}
+  if(paga<total){$('vuelto').textContent=`Faltan ${pesos(total-paga)}`;$('vuelto').className='bajo'}
+  else if(paga===total){$('vuelto').textContent='Pago exacto · sin vuelto';$('vuelto').className='mayor'}
+  else{$('vuelto').textContent=`Vuelto: ${pesos(paga-total)}`;$('vuelto').className='mayor'}
 }
 function digito(d){let s=0;[...d].reverse().forEach((n,i)=>s+=n*(i%2?1:3));return String((10-s%10)%10)}
 const esItf14=c=>/^\d{14}$/.test(c)&&digito(c.slice(0,13))===c[13];
@@ -401,20 +429,17 @@ function pintar(){
   $('visor').hidden=!conCodigo();$('iniciar').hidden=activa||$('visor').hidden;
   $('producto').hidden=!editando;$('manual').hidden=$('halladas').hidden=!!editando||!conCodigo();
   $('venta').hidden=!vender||!!editando;$('inventario').hidden=!inv||!!editando||pc.matches;$('tabla').hidden=!inv||!!editando||!pc.matches;
-  document.querySelector('main').classList.toggle('ancha',inv&&!editando);$('ventas').hidden=modo!=='ventas';
+  document.querySelector('main').classList.toggle('ancha',inv&&!editando);
+  document.querySelector('main').classList.toggle('conCarro',vender&&!editando&&carro.length>0);$('ventas').hidden=modo!=='ventas';
   if(!faltan.length)soloReponer=false;$('reponer').hidden=!inv||!!editando||!faltan.length;
   $('reponer').textContent=soloReponer?'Ver todo el inventario':`⚠ Por reponer: ${faltan.length}`;
   const pedido={};carro.forEach(i=>{const u=i.unidad||i.codigo;pedido[u]=(pedido[u]||0)+i.cantidad*(i.unidades||1)});
   // Si está escribiendo una cantidad no se redibuja la lista, para no quitarle el cursor
   if(!document.activeElement?.matches?.('#lista input'))$('lista').replaceChildren(...carro.map(i=>{
-    const u=i.unidad||i.codigo,p=m.get(u),li=el('li'),a=el('div',i.nombre),c=el('div',null,'cant');
-    a.append(el('small',`${pesos(i.precio)} c/u · ${pesos(i.precio*i.cantidad)}`));
-    if(i.mayor)a.append(el('small','Precio por mayor','mayor'));
-    else if(p&&!i.unidad){
-      if(p.mayor>0)a.append(el('small',p.mayorDesde>0?`Lleva ${p.mayorDesde-pedido[u]} más y baja a ${pesos(p.mayor)} c/u`:textoMayor(p)));
-      else if(tarifa==='mayor')a.append(el('small','Sin precio por mayor: se cobra el normal','bajo'));
-    }
-    if(p&&pedido[u]>p.stock)a.append(el('small',`Solo quedan ${p.stock} unidades en stock`,'bajo'));
+    const u=i.unidad||i.codigo,p=m.get(u),li=el('li',null,'item'),cuerpo=el('div',null,'itemCuerpo'),cab=el('div',null,'itemCab'),pie=el('div',null,'itemPie'),meta=el('div',null,'itemMeta'),c=el('div',null,'cant');
+    cab.append(el('strong',i.nombre,'itemNom'),el('b',pesos(i.precio*i.cantidad),'itemSub'));
+    const linea=el('div',`${pesos(i.precio)} c/u`);if(i.mayor)linea.append(el('em',' · Por mayor','mayor'));meta.append(linea);
+    const ec=!i.unidad&&enCajas(i.cantidad,cajasDe(i.codigo)[0]);if(ec)meta.append(el('small','= '+ec));
     const menos=el('button','−'),mas=el('button','+');
     menos.setAttribute('aria-label','Quitar uno');mas.setAttribute('aria-label','Agregar uno');
     menos.onclick=()=>{if(--i.cantidad<1)carro=carro.filter(x=>x!==i);guardar('carro',carro);pintar()};
@@ -423,7 +448,13 @@ function pintar(){
     q.onfocus=()=>q.select();q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur();enfocar()}};
     q.onchange=()=>{const n=Math.floor(Number(q.value));if(q.value===''||!(n>=0)||n>99999){q.value=i.cantidad;return}
       if(n)i.cantidad=n;else carro=carro.filter(x=>x!==i);ponerPrecios();redibujar()};
-    c.append(menos,q,mas);const ec=!i.unidad&&enCajas(i.cantidad,cajasDe(i.codigo)[0]);if(ec)a.append(el('small','= '+ec));li.append(verFoto(u,i.nombre),a,c);return li}));
+    c.append(menos,q,mas);pie.append(meta,c);cuerpo.append(cab,pie);
+    if(!i.mayor&&p&&!i.unidad){
+      if(p.mayor>0)cuerpo.append(el('div',p.mayorDesde>0?`Lleva ${p.mayorDesde-pedido[u]} más y baja a ${pesos(p.mayor)} c/u`:textoMayor(p),'itemAviso'));
+      else if(tarifa==='mayor')cuerpo.append(el('div','Sin precio por mayor: se cobra el normal','itemAviso bajo'));
+    }
+    if(p&&pedido[u]>p.stock)cuerpo.append(el('div',`⚠ Solo quedan ${p.stock} unidades en stock`,'itemAviso bajo'));
+    li.append(verFoto(u,i.nombre),cuerpo);return li}));
   $('cobro').hidden=!carro.length;$('monto').textContent=pesos(suma(carro));pintarVuelto();
   $('agregarP').hidden=!inv||!!editando;
   if(inv&&!pc.matches)$('inventario').replaceChildren(...(soloReponer?faltan:[...m.values()]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(p=>{
@@ -746,13 +777,13 @@ $('pEliminar').onclick=()=>{
 };
 $('cobrar').onclick=()=>{
   ponerPrecios();if(!carro.length)return pintar();
-  const pago=$('pago').value,efectivo=pago==='Efectivo',exacto=suma(carro),total=efectivo?redondear(exacto):exacto;
+  const efectivo=pago==='Efectivo',exacto=suma(carro),total=efectivo?redondear(exacto):exacto;
   const paga=efectivo?Number($('paga').value):0;
   if(paga&&paga<total)return estado(`Faltan ${pesos(total-paga)} para completar el pago.`);
-  if(!confirm(`¿Registrar venta${carro.some(i=>i.mayor)?' con precio por mayor':''} por ${pesos(total)} (${pago})?`+(paga?`\nVuelto: ${pesos(paga-total)}`:'')))return;
+  if(!confirm(`¿Registrar venta${carro.some(i=>i.mayor)?' con precio por mayor':''} por ${pesos(total)} (${pago})?`+(paga>total?`\nVuelto: ${pesos(paga-total)}`:'')))return;
   registrar({pago,paga,total});
-  if(paga){$('ficha').hidden=false;$('fFoto').replaceChildren();$('fTitulo').textContent=`Vuelto: ${pesos(paga-total)}`;
-    $('fDatos').textContent=`Total ${pesos(total)} · Pagó con ${pesos(paga)}`;$('fDatos').className=''}
+  if(paga>total){$('ficha').hidden=false;$('fFoto').replaceChildren();$('fTitulo').textContent=`Vuelto: ${pesos(paga-total)}`;
+    $('fDatos').textContent=`Total ${pesos(total)} · Pagó con ${pesos(paga)}`;$('fDatos').className='mayor'}
 };
 function registrar(datos){
   const venta={accion:'venta',uid:nuevoId(),fecha:new Date().toISOString(),items:carro,...datos};
@@ -762,7 +793,8 @@ function registrar(datos){
   if(pc.matches&&$('imprimirAuto').checked)imprimir(venta);
 }
 $('tMenor').onclick=()=>ponerTarifa('menor');$('tMayor').onclick=()=>ponerTarifa('mayor');
-$('pago').onchange=pintarVuelto;$('paga').oninput=pintarVuelto;
+document.querySelectorAll('#pago button').forEach(b=>b.onclick=()=>{pago=b.dataset.pago;if(pago!=='Efectivo')$('paga').value='';pintarVuelto()});
+$('paga').oninput=pintarVuelto;
 function anular(v){
   if(!confirm(`¿Anular la venta de ${pesos(cobrado(v))}? Los productos vuelven al stock.`))return;
   cola.push({accion:'anular',uid:nuevoId(),fecha:new Date().toISOString(),venta:v.id,items:v.items,cliente:v.cliente,total:suma(v.items)});guardar('nCola',cola);
@@ -861,8 +893,7 @@ const clienteEscrito=()=>{const n=simple($('fNombre').value.trim());return n?[..
 function pintarFiado(){
   if(!carro.length)fiando=false;
   $('fiado').hidden=!fiando;
-  for(const i of ['pago','acciones','vaciar'])$(i).hidden=fiando;
-  $('efectivo').hidden=fiando||$('pago').value!=='Efectivo';
+  $('cobroNormal').hidden=fiando;
   if(!fiando)return;
   const nombre=$('fNombre').value.trim(),n=simple(nombre),c=clienteEscrito(),total=suma(carro);
   const l=c?[]:[...listaClientes().values()].filter(x=>simple(x.nombre).includes(n)).sort((a,b)=>b.deuda-a.deuda||a.nombre.localeCompare(b.nombre,'es')).slice(0,6);
