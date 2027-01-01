@@ -87,7 +87,7 @@ li .cant input{width:58px;height:36px;padding:2px 4px;text-align:center;font-wei
 .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}.dos button{background:#2b323b}.dos button[aria-pressed=true]{background:#2f7df6}#pBotones button:first-child{background:#2f7df6}
 #pBotones{position:sticky;bottom:0;background:#14181d;padding:10px 0 calc(12px + env(safe-area-inset-bottom));z-index:3;border-top:1px solid #2b323b;box-shadow:0 12px 0 #14181d}.frase{color:#6fd69a;min-height:1.2em}#pError{color:#ffb454;font-weight:600}#pError:empty{display:none}#pHoy{font-size:20px;font-weight:700;margin-bottom:10px}
 .filaCaja{display:grid;gap:10px;border-bottom:1px solid #3a434e;padding-bottom:14px;margin-bottom:14px}.filaCaja .sec{justify-self:start;padding:9px 14px;font-size:15px}
-#agregarP{margin:4px 0 12px}#pCodigo:disabled{background:#2b323b;color:#c3ccd6;-webkit-text-fill-color:#c3ccd6;opacity:1}@media(min-width:900px){main.ancha #ficha{display:none}}@media(max-width:560px){nav span{white-space:nowrap;letter-spacing:-.2px}#mInv span{font-size:12px}}
+#agregarP{margin:4px 0 12px}#pHallado{color:#a9b3bf;font-size:15px}#pHallado:empty{display:none}#pHallado a{color:#8fb8ff}#pCodigo:disabled{background:#2b323b;color:#c3ccd6;-webkit-text-fill-color:#c3ccd6;opacity:1}@media(min-width:900px){main.ancha #ficha{display:none}}@media(max-width:560px){nav span{white-space:nowrap;letter-spacing:-.2px}#mInv span{font-size:12px}}
 #tabla{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:17px}
 #tabla th{position:sticky;top:134px;z-index:3;background:#14181d;padding:0}
 #tabla th button{width:100%;background:none;padding:8px 12px;font-size:15px;color:#a9b3bf;text-align:left;white-space:nowrap}#tabla th button:hover{color:#fff}
@@ -183,7 +183,8 @@ dialog::backdrop{background:rgba(8,11,15,.74);backdrop-filter:blur(3px)}
   </div>
   <div class="bloque">
     <div id="pFoto"><div id="pVista"></div>
-      <label class="boton">📷 Foto<input type="file" id="pArchivo" accept="image/*"></label><button type="button" id="pQuitar" class="sec">Quitar</button></div>
+      <label class="boton">📷 Foto<input type="file" id="pArchivo" accept="image/*"></label><button type="button" id="pBuscar" class="sec">🔎 Buscar en internet</button><button type="button" id="pQuitar" class="sec">Quitar</button></div>
+    <div id="pHallado" role="status"></div>
     <label>Nombre<input id="pNombre" maxlength="200" autocomplete="off" placeholder="Ej: Arroz Miraflores 1 kg"></label>
     <label>Código de la unidad<input id="pCodigo" maxlength="300" autocomplete="off" placeholder="Escanéalo, o déjalo vacío si no tiene"></label>
   </div>
@@ -345,11 +346,12 @@ function verFoto(codigo,nombre,src=fotos.get(codigo)?.src){
   const i=el('img',null,'foto');i.src=src;i.alt='';return i;
 }
 /** Recorta al centro y reduce para que cargue rápido. */
-async function reducir(archivo){
+async function reducir(archivo,entera=false){
   const i=new Image(),u=URL.createObjectURL(archivo);
   try{
     i.src=u;await i.decode();
-    const l=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');
+    // entera: la foto completa sobre fondo blanco, sin recortar
+    const l=Math[entera?'max':'min'](i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');
     for(const [t,q] of [[480,.78],[480,.6],[320,.6],[240,.5]]){
       c.width=c.height=t;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,t,t);x.imageSmoothingQuality='high';
       x.drawImage(i,(i.naturalWidth-l)/2,(i.naturalHeight-l)/2,l,l,0,0,t,t);
@@ -665,6 +667,51 @@ function agregarAlCarro(p){
   guardar('carro',carro);ficha(p);estado(p.unidades?`Agregada 1 caja de ${p.unidades}`:'Agregado a la venta');pintar();
 }
 let alturaLista=0;
+/* ---- Nombre y foto desde Open Food Facts, una base abierta hecha por voluntarios. Solo se envía el código. ---- */
+const codigoMundial=c=>{c=c.trim().replace(/^0(?=\d{13}$)/,'');return /^(\d{8}|\d{12,13})$/.test(c)&&digito(c.slice(0,-1))===c.at(-1)?c:''};
+const consultados=new Map();let turno=0;
+async function consultar(c){
+  if(consultados.has(c))return consultados.get(c);
+  const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=product_name,product_name_es,brands,quantity,image_front_url&app_name=almacen-papa`,{signal:AbortSignal.timeout(10000)});
+  if(!r.ok&&r.status!==404)throw new Error('http '+r.status);
+  const d=r.ok?await r.json():{},x=d.product;let res=null;
+  if(x){
+    const limpio=t=>String(t||'').replace(/\s+/g,' ').trim(),marca=limpio(String(x.brands||'').split(',')[0]),n=limpio(x.product_name_es||x.product_name),tam=limpio(x.quantity),junto=t=>simple(t).replace(/\s/g,'');
+    let nombre=n;if(marca&&!junto(nombre).includes(junto(marca)))nombre+=' '+marca;if(nombre&&tam&&!junto(nombre).includes(junto(tam)))nombre+=' '+tam;
+    nombre=nombre.trim().slice(0,200);if(nombre)nombre=nombre[0].toUpperCase()+nombre.slice(1);
+    const foto=/^https:\/\/[\w.-]+\.openfoodfacts\.org\//.test(x.image_front_url||'')?x.image_front_url:'';
+    if(nombre||foto)res={nombre,foto};
+  }
+  consultados.set(c,res);return res;
+}
+/** Llena lo que esté vacío; nunca pisa lo que ya se escribió ni una foto propia. */
+async function completar(){
+  const c=codigoMundial(fichaDe?.codigo||$('pCodigo').value),yo=++turno,vigente=()=>yo===turno&&editando,di=t=>{$('pHallado').textContent=t};
+  if(!c)return di('');
+  if(!navigator.onLine)return di('Sin internet: escribe el nombre a mano.');
+  di('Buscando el producto…');
+  try{
+    const r=await consultar(c);if(!vigente())return;
+    if(!r)return di('Este código no está en la base. Escribe el nombre y saca la foto.');
+    const puso=[];
+    if(r.nombre&&!$('pNombre').value.trim()){$('pNombre').value=r.nombre;puso.push('nombre')}
+    const sinFoto=()=>!(fotoNueva===undefined?fotos.get(editando)?.src:fotoNueva);
+    if(r.foto&&sinFoto()){
+      try{
+        const i=await fetch(r.foto,{signal:AbortSignal.timeout(15000)});if(!i.ok)throw 0;
+        const s=await reducir(await i.blob(),true);if(!vigente())return;
+        if(sinFoto()){fotoNueva=s;puso.push('foto')}
+      }catch{if(!vigente())return}
+    }
+    vistaFoto();
+    di(puso.length?`Encontré ${puso.join(' y ')}. Revisa que esté bien. Fuente: `:'No encontré nada que agregar. Fuente: ');
+    const a=el('a','Open Food Facts');a.href='https://world.openfoodfacts.org/product/'+c;a.target='_blank';a.rel='noopener';$('pHallado').append(a);
+    if(puso.includes('nombre')&&pc.matches&&document.activeElement===$('pNombre'))$('pPrecio').focus();
+  }catch{if(vigente())di('No se pudo buscar ahora. Escribe el nombre a mano o inténtalo de nuevo.')}
+}
+$('pCodigo').onchange=()=>{verBuscar();completar()};
+$('pBuscar').onclick=completar;
+const verBuscar=()=>{$('pBuscar').hidden=!codigoMundial(fichaDe?.codigo||$('pCodigo').value)};
 const num=id=>Number($(id).value)||0;
 let fichaDe=null, leido='', contar=false;
 /** Una sola ficha por producto: unidad, precio por mayor, cajas y stock. fichaDe es el producto que se edita, o null si es nuevo. */
@@ -684,6 +731,7 @@ function abrirProducto(codigo,cajaNueva=''){
     codigoEs(!!dentro);
   }
   if(cajaNueva)filaCaja({codigo:cajaNueva,nueva:true});
+  turno++;$('pHallado').textContent='';verBuscar();if(!p&&$('pCodigo').value)completar();
   pintar();vistaFoto();cuentas();$('producto').scrollIntoView({block:'start'});
   if(cajaNueva)estado(`Caja de ${p.nombre}. Completa cuántas trae y su precio.`);
   else if(pc.matches)$(leido||p?'pNombre':'pCodigo').focus({preventScroll:true});
@@ -693,6 +741,7 @@ function codigoEs(caja){
   $('tUnidad').setAttribute('aria-pressed',!caja);$('tCaja').setAttribute('aria-pressed',caja);$('pDeCual').hidden=!caja;
   $('pCajas').querySelectorAll('.filaCaja').forEach(f=>{if(f.querySelector('.cC').value===leido)f.remove()});
   $('pCodigo').value=caja?'':leido;if(caja){filaCaja({codigo:leido,nueva:true});estado('Ahora escanea una unidad de adentro, o elige el producto.');if(pc.matches)$('pCodigo').focus({preventScroll:true})}
+  turno++;$('pHallado').textContent='';verBuscar();if(!caja&&editando)completar();
   cuentas();
 }
 function filaCaja(c={nueva:true}){
@@ -744,7 +793,7 @@ function leerEnFicha(codigo){
   if(esCajaNueva()&&productos().has(codigo)){aviso();return abrirProducto(codigo,leido)}
   const otro=buscar(codigo);if(otro){aviso();return estado(`Ese código ya es de ${otro.nombre}.`)}
   const caja=filasCaja().find(x=>!x.codigo);
-  if(!fichaDe&&!$('pCodigo').value){$('pCodigo').value=codigo;estado('Código de la unidad leído.')}
+  if(!fichaDe&&!$('pCodigo').value){$('pCodigo').value=codigo;estado('Código de la unidad leído.');verBuscar();completar()}
   else if(caja){caja.f.querySelector('.cC').value=codigo;estado('Código de la caja leído.')}
   else return estado('Si ese código es de la caja, toca "También se vende por caja" y escanéalo de nuevo.');
   aviso();cuentas();
