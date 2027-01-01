@@ -95,8 +95,12 @@ li .cant input{width:58px;height:36px;padding:2px 4px;text-align:center;font-wei
 #tabla small{display:block}#tabla .cod{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}#tabla b{font-size:18px;white-space:nowrap}
 #tabla .prod{display:flex;gap:14px;align-items:center}#tabla .prod .foto{width:64px;height:64px;font-size:26px}#tabla .nada{color:#6b7580}
 #inventario li{cursor:pointer;align-items:center}#inventario b{white-space:nowrap}
+dialog{background:#1f252c;color:#f1f3f5;border:1px solid #323b46;border-radius:16px;padding:0;width:min(400px,calc(100vw - 32px));max-width:none;box-shadow:0 20px 50px #000a}
+dialog::backdrop{background:rgba(8,11,15,.74);backdrop-filter:blur(3px)}
+#dForm{display:grid;gap:12px;margin:0;padding:20px}#dTitulo{font-size:20px;line-height:1.3;word-break:break-word}#dTexto{margin:0;color:#c3ccd6;line-height:1.45;white-space:pre-line}#dTexto:empty{display:none}
+#dAcc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}#dOk.peligro{background:#b83232}
 @media print{
-  body{background:#fff;color:#000}main{display:none!important}
+  body{background:#fff;color:#000}main,dialog{display:none!important}
   #comprobante{display:block;width:72mm;max-width:100%;font:13px/1.35 system-ui}
   #comprobante h1{font-size:17px;margin:0;text-align:center}#comprobante p{margin:4px 0;text-align:center}
   #comprobante table{width:100%;border-collapse:collapse;margin:8px 0;border-top:1px dashed #000;border-bottom:1px dashed #000}
@@ -231,6 +235,12 @@ li .cant input{width:58px;height:36px;padding:2px 4px;text-align:center;font-wei
 </div>
 </main>
 <div id="comprobante"></div>
+<dialog id="modal" aria-labelledby="dTitulo"><form id="dForm">
+  <h2 id="dTitulo"></h2>
+  <p id="dTexto"></p>
+  <input id="dInput" autocomplete="off" hidden>
+  <div id="dAcc"><button type="button" id="dCancelar" class="sec">Cancelar</button><button id="dOk">Aceptar</button></div>
+</form></dialog>
 <script type="module">
 import * as nube from './nube.js';
 import {libro} from './excel.js';
@@ -251,11 +261,33 @@ let usuario=leerDato('sesion',false)?undefined:null, diaElegido=null;
 const conCodigo=()=>modo==='vender'||modo==='inventario';
 const pc=matchMedia('(min-width:900px)');
 /** En el PC el cursor queda en el buscador, listo para escribir o usar una pistola lectora. */
-const enfocar=()=>{if(pc.matches&&!editando&&usuario!==null&&conCodigo())$('texto').focus({preventScroll:true})};
+const enfocar=()=>{if(pc.matches&&!editando&&usuario!==null&&conCodigo()&&!$('modal').open)$('texto').focus({preventScroll:true})};
 const estado=t=>$('estado').textContent=t;
 const pesos=n=>'$'+Math.round(n).toLocaleString('es-CL');
 const nuevoId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+let cerrarModal=null;
+function abrirModal({titulo,texto='',ok='Confirmar',peligro=false,conInput=false,valor='',placeholder=''}){
+  cerrarModal?.();
+  const d=$('modal'),i=$('dInput'),b=$('dOk');
+  $('dTitulo').textContent=titulo;$('dTexto').textContent=texto;
+  i.hidden=!conInput;i.value=valor;i.placeholder=placeholder;
+  b.textContent=ok;b.className=peligro?'peligro':'';
+  return new Promise(res=>{
+    let listo=false;
+    const fin=v=>{if(listo)return;listo=true;cerrarModal=null;if(d.open)d.close();res(v)};
+    const cancelar=()=>fin(conInput?null:false);
+    cerrarModal=cancelar;
+    $('dForm').onsubmit=e=>{e.preventDefault();fin(conInput?i.value:true)};
+    $('dCancelar').onclick=cancelar;
+    d.oncancel=e=>{e.preventDefault();cancelar()};
+    d.onclick=e=>{if(e.target===d)cancelar()};
+    d.showModal();
+    if(conInput){i.focus();i.select()}else $(peligro?'dCancelar':'dOk').focus();
+  });
+}
+const confirmar=(titulo,ops)=>abrirModal({titulo,...ops});
+const pedirTexto=(titulo,ops)=>abrirModal({titulo,ok:'Guardar',conInput:true,...ops});
 
 /** Catálogo de la base de datos más lo que todavía está pendiente de envío. */
 function productos(){
@@ -569,8 +601,8 @@ $('dia').onchange=e=>{diaElegido=e.target.value&&e.target.value!==comoDia(new Da
 
 /** Copia única desde la planilla anterior; solo aparece mientras no hay productos. */
 $('traspasar').onclick=async()=>{
-  if(leerDato('cola',[]).length&&!confirm('En este equipo quedaron movimientos sin enviar a la planilla y no se van a traspasar. ¿Seguir igual?'))return;
-  const url=prompt('Pega la URL de la planilla, la que termina en /exec:',leerDato('destino',''))?.trim();if(!url)return;
+  if(leerDato('cola',[]).length&&!await confirmar('Hay movimientos sin enviar',{texto:'En este equipo quedaron movimientos sin enviar a la planilla y no se van a traspasar. ¿Seguir igual?',ok:'Seguir igual',peligro:true}))return;
+  const url=(await pedirTexto('Traer datos desde la planilla',{texto:'Pega la URL de la planilla (la que termina en /exec):',valor:leerDato('destino',''),placeholder:'https://script.google.com/.../exec',ok:'Continuar'}))?.trim();if(!url)return;
   if(!ES_PLANILLA.test(url))return estado('Esa no es la URL de la planilla. Debe terminar en /exec.');
   const pedir=async d=>{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}),j=await r.json();
     if(!j.ok)throw new Error(j.error);return j};
@@ -727,7 +759,7 @@ $('pArchivo').onchange=async e=>{
 };
 $('pQuitar').onclick=()=>{fotoNueva='';vistaFoto()};
 $('pCancelar').onclick=()=>{cerrarProducto();estado('')};
-$('producto').onsubmit=e=>{
+$('producto').onsubmit=async e=>{
   e.preventDefault();const mal=(t,c)=>{$('pError').textContent=t;c?.focus()},entero=(txt,min=0)=>{const n=Number(txt);return txt!==''&&Number.isInteger(n)&&n>=min};$('pError').textContent='';
   const nombre=$('pNombre').value.trim(),pTxt=$('pPrecio').value.trim(),mTxt=$('pMayor').value.trim(),dTxt=$('pDesde').value.trim(),minTxt=$('pMinimo').value.trim(),cTxt=$('pCant').value.trim(),cnTxt=$('pCajasN').value.trim();
   const precio=num('pPrecio'),mayor=num('pMayor'),mayorDesde=num('pDesde'),ps=productos(),cs=listaCajas();
@@ -736,7 +768,7 @@ $('producto').onsubmit=e=>{
   if(mTxt!==''&&!entero(mTxt,0))return mal('El precio por mayor debe ser un número entero desde 0.',$('pMayor'));
   if(dTxt!==''&&!entero(dTxt,2))return mal('El mínimo por mayor debe ser un número entero desde 2.',$('pDesde'));
   if(mayorDesde&&!mayor)return mal('Falta el precio por mayor.',$('pMayor'));
-  if(mayor>precio&&!confirm(`El precio por mayor (${pesos(mayor)}) es más alto que el normal (${pesos(precio)}). ¿Guardar igual?`))return;
+  if(mayor>precio&&!await confirmar('Precio por mayor más alto',{texto:`El precio por mayor (${pesos(mayor)}) es más alto que el normal (${pesos(precio)}). ¿Guardar igual?`,ok:'Guardar igual'}))return;
   if(minTxt!==''&&!entero(minTxt,0))return mal('El aviso de stock mínimo debe ser un número entero desde 0.',$('pMinimo'));
   if(cTxt!==''&&!entero(cTxt,0))return mal('Las unidades deben ser un número entero desde 0.',$('pCant'));
   if(cnTxt!==''&&!entero(cnTxt,0))return mal('Las cajas deben ser un número entero desde 0.',$('pCajasN'));
@@ -751,8 +783,8 @@ $('producto').onsubmit=e=>{
     if(ajena)return mal(`El código de la caja ya es de ${usado(x.codigo)?.nombre}. Si lo creaste como producto aparte, elimínalo primero.`,x.f.querySelector('.cC'));
     if(vistos.has(x.codigo))return mal('Hay códigos repetidos entre la unidad y las cajas.',x.f.querySelector('.cC'));vistos.add(x.codigo);
   }
-  if(!fichaDe&&!escrito&&leido&&!confirm('Falta el código de la unidad: no se podrá vender escaneando la unidad. ¿Guardar igual?'))return;
-  if(!fichaDe&&[...ps.values()].some(x=>simple(x.nombre)===simple(nombre))&&!confirm(`Ya existe un producto llamado ${nombre}. ¿Crear otro igual?`))return;
+  if(!fichaDe&&!escrito&&leido&&!await confirmar('Falta el código de la unidad',{texto:'Sin ese código no se podrá vender escaneando la unidad. ¿Guardar igual?',ok:'Guardar igual'}))return;
+  if(!fichaDe&&[...ps.values()].some(x=>simple(x.nombre)===simple(nombre))&&!await confirmar('Nombre repetido',{texto:`Ya existe un producto llamado ${nombre}. ¿Crear otro igual?`,ok:'Crear igual'}))return;
   const puso=cTxt!==''||cnTxt!=='',n=num('pCant')+num('pCajasN')*(filas[0]?.unidades||0);
   if(contar&&!puso)return mal('Escribe cuánto stock hay.',$('pCant'));
   const nuevo=!fichaDe,leidoAntes=leido,anotar=o=>cola.push({uid:nuevoId(),fecha:new Date().toISOString(),...o});
@@ -768,19 +800,20 @@ $('producto').onsubmit=e=>{
   if(nuevo&&modo==='vender')agregarAlCarro(buscar(leidoAntes)||buscar(codigo));else{ficha(buscar(codigo));pintar()}
   estado('Guardando…');enviar();
 };
-$('pEliminar').onclick=()=>{
+$('pEliminar').onclick=async()=>{
   const p=fichaDe,codigo=p.codigo,caja=false,suyas=cajasDe(codigo).map(c=>c.codigo);
-  if(!confirm(`¿Eliminar ${p.nombre}?`+(suyas.length?' También se eliminará su caja.':'')+' Las ventas ya hechas se conservan.'))return;
+  if(!await confirmar(`¿Eliminar ${p.nombre}?`,{texto:(suyas.length?'También se eliminará su caja. ':'')+'Las ventas ya hechas se conservan.',ok:'Eliminar',peligro:true}))return;
   cola.push({accion:'eliminar',uid:nuevoId(),fecha:new Date().toISOString(),codigo,nombre:p.nombre,esCaja:caja,cajas:suyas});guardar('nCola',cola);
   carro=carro.filter(i=>i.codigo!==codigo&&!suyas.includes(i.codigo));guardar('carro',carro);
   cerrarProducto();estado('Eliminando…');enviar();
 };
-$('cobrar').onclick=()=>{
+$('cobrar').onclick=async()=>{
   ponerPrecios();if(!carro.length)return pintar();
   const efectivo=pago==='Efectivo',exacto=suma(carro),total=efectivo?redondear(exacto):exacto;
   const paga=efectivo?Number($('paga').value):0;
   if(paga&&paga<total)return estado(`Faltan ${pesos(total-paga)} para completar el pago.`);
-  if(!confirm(`¿Registrar venta${carro.some(i=>i.mayor)?' con precio por mayor':''} por ${pesos(total)} (${pago})?`+(paga>total?`\nVuelto: ${pesos(paga-total)}`:'')))return;
+  const detalle=[pago,carro.some(i=>i.mayor)&&'Con precio por mayor',paga>total&&`Vuelto: ${pesos(paga-total)}`].filter(Boolean).join('\n');
+  if(!await confirmar(`¿Registrar venta por ${pesos(total)}?`,{texto:detalle,ok:'Cobrar'})||!carro.length)return;
   registrar({pago,paga,total});
   if(paga>total){$('ficha').hidden=false;$('fFoto').replaceChildren();$('fTitulo').textContent=`Vuelto: ${pesos(paga-total)}`;
     $('fDatos').textContent=`Total ${pesos(total)} · Pagó con ${pesos(paga)}`;$('fDatos').className='mayor'}
@@ -795,13 +828,13 @@ function registrar(datos){
 $('tMenor').onclick=()=>ponerTarifa('menor');$('tMayor').onclick=()=>ponerTarifa('mayor');
 document.querySelectorAll('#pago button').forEach(b=>b.onclick=()=>{pago=b.dataset.pago;if(pago!=='Efectivo')$('paga').value='';pintarVuelto()});
 $('paga').oninput=pintarVuelto;
-function anular(v){
-  if(!confirm(`¿Anular la venta de ${pesos(cobrado(v))}? Los productos vuelven al stock.`))return;
+async function anular(v){
+  if(!await confirmar('¿Anular esta venta?',{texto:`Venta de ${pesos(cobrado(v))}. Los productos volverán al stock.`,ok:'Anular venta',peligro:true}))return;
   cola.push({accion:'anular',uid:nuevoId(),fecha:new Date().toISOString(),venta:v.id,items:v.items,cliente:v.cliente,total:suma(v.items)});guardar('nCola',cola);
   pintar();estado('Anulando…');enviar();
 }
 $('reponer').onclick=()=>{soloReponer=!soloReponer;pintar()};
-$('vaciar').onclick=()=>{if(confirm('¿Vaciar esta venta?')){carro=[];guardar('carro',carro);ficha();pintar();estado('')}};
+$('vaciar').onclick=async()=>{if(await confirmar('¿Vaciar esta venta?',{texto:'Se quitarán todos los productos del carrito.',ok:'Sí, vaciar',peligro:true})){carro=[];guardar('carro',carro);ficha();pintar();estado('')}};
 const cambiar=m=>{modo=m;editando=null;fiando=false;diaElegido=null;clienteAbierto=null;clienteEditando=null;movTipo='';oirCliente();oir();scrollTo(0,0);ultimo='';soloReponer=false;ficha();
   estado({vender:'Escanea para vender',inventario:'Escanea para ver, crear o sumar stock',ventas:'',fiados:''}[m]);pintar();
   if(activa)$('video').play().catch(()=>{});enfocar()};
@@ -908,10 +941,11 @@ function pintarFiado(){
 $('fiar').onclick=()=>{ponerPrecios();if(!carro.length)return pintar();fiando=true;$('fNombre').value='';estado('');pintarFiado();$('fiado').scrollIntoView({block:'nearest'});$('fNombre').focus()};
 $('fCancelar').onclick=()=>{fiando=false;pintar();enfocar()};
 $('fNombre').oninput=pintarFiado;
-$('fiado').onsubmit=e=>{
+$('fiado').onsubmit=async e=>{
   e.preventDefault();ponerPrecios();const nombre=$('fNombre').value.trim(),c=clienteEscrito();if(!nombre||!carro.length)return;
   const parecido=c?null:[...listaClientes().values()].find(x=>simple(x.nombre).includes(simple(nombre)));
-  if(parecido&&!confirm(`Ya tienes a ${parecido.nombre} en la lista. ¿Crear a ${nombre} como otra persona?`))return;
+  if(parecido&&!await confirmar('Cliente parecido en la lista',{texto:`Ya tienes a ${parecido.nombre} en la lista. ¿Crear a ${nombre} como otra persona?`,ok:'Crear aparte'}))return;
+  if(!carro.length)return;
   const cliente=c?.id||nuevoId(),clienteNombre=c?.nombre||nombre;
   if(!c)cola.push({accion:'cliente',uid:nuevoId(),fecha:new Date().toISOString(),id:cliente,nombre,telefono:''});
   fiando=false;registrar({pago:'Fiado',paga:0,total:suma(carro),cliente,clienteNombre});
@@ -941,8 +975,8 @@ function pintarFiados(){
     a.append(el('div',`${x.tipo==='Cargo'?'Deuda anotada':x.tipo}${x.anulada?' (anulado)':''}`,x.anulada?'anulada':''),el('small',new Date(x.fecha).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})+(abono?' · '+x.pago:'')),
       ...x.detalle?[el('small',x.detalle)]:[],...(x.items||[]).map(i=>el('small',`${i.cantidad} × ${i.nombre}`)));
     const d=el('div',null,'acc');d.append(el('strong',(abono?'− ':'+ ')+pesos(x.monto),x.anulada?'anulada':abono?'mayor':''));
-    if(!x.anulada&&x.tipo!=='Fiado'){const b=el('button','Anular','sec');b.onclick=()=>{
-      if(!confirm(`¿Anular ${abono?'el abono':'la deuda'} de ${pesos(x.monto)}?`))return;
+    if(!x.anulada&&x.tipo!=='Fiado'){const b=el('button','Anular','sec');b.onclick=async()=>{
+      if(!await confirmar(`¿Anular ${abono?'el abono':'la deuda'}?`,{texto:`Monto: ${pesos(x.monto)}.`,ok:'Anular',peligro:true}))return;
       anotarMov({accion:'anularCuenta',mov:x.id,cliente:x.cliente,tipo:x.tipo,monto:x.monto})};d.append(b)}
     li.append(a,d);return li}));
 }
@@ -966,9 +1000,9 @@ function fichaCliente(id){
 $('cNuevo').onclick=()=>fichaCliente('');$('cEditar').onclick=()=>fichaCliente(clienteAbierto);
 $('cfCancelar').onclick=()=>{const id=clienteEditando;clienteEditando=null;if(id)abrirCliente(id);else pintar()};
 const repetido=(nombre,id)=>[...listaClientes().values()].some(c=>c.id!==id&&simple(c.nombre)===simple(nombre));
-$('cForm').onsubmit=e=>{
+$('cForm').onsubmit=async e=>{
   e.preventDefault();const nombre=$('cfNombre').value.trim(),deuda=Number($('cfDeuda').value),nuevo=!clienteEditando;if(!nombre)return;
-  if(repetido(nombre,clienteEditando)&&!confirm(`Ya hay un cliente llamado ${nombre}. ¿Guardar igual?`))return;
+  if(repetido(nombre,clienteEditando)&&!await confirmar('Nombre repetido',{texto:`Ya hay un cliente llamado ${nombre}. ¿Guardar igual?`,ok:'Guardar igual'}))return;
   const id=clienteEditando||nuevoId();clienteEditando=null;abrirCliente(id);
   anotarMov({accion:'cliente',id,nombre,telefono:$('cfTelefono').value.trim()},...nuevo&&deuda>0?[{accion:'cuenta',tipo:'Cargo',cliente:id,monto:deuda,detalle:'Deuda anterior'}]:[]);
   clienteAbierto=id;oirCliente();pintar();
@@ -985,8 +1019,8 @@ $('mForm').onsubmit=e=>{
   if(tipo==='Abono'&&monto>c.deuda)return estado(`No puede abonar más de lo que debe (${pesos(c.deuda)}).`);
   movTipo='';anotarMov({accion:'cuenta',tipo,cliente:c.id,monto,pago:tipo==='Abono'?$('mPago').value:'',detalle:tipo==='Abono'?'':$('mDetalle').value.trim()});
 };
-$('cEliminar').onclick=()=>{
-  const c=listaClientes().get(clienteAbierto);if(!confirm(`¿Eliminar a ${c.nombre} de la lista?`))return;
+$('cEliminar').onclick=async()=>{
+  const c=listaClientes().get(clienteAbierto);if(!c||!await confirmar(`¿Eliminar a ${c.nombre}?`,{texto:'Se quitará de tu lista de clientes.',ok:'Eliminar',peligro:true}))return;
   clienteAbierto=null;oirCliente();anotarMov({accion:'eliminarCliente',id:c.id});
 };
 function imprimir(v){
@@ -1000,10 +1034,10 @@ function imprimir(v){
   c.append(el('p','Comprobante interno. No es boleta.'),el('p','¡Gracias por su compra!'));
   setTimeout(()=>window.print(),50);
 }
-$('negocio').onclick=()=>{const n=prompt('Nombre del negocio para el comprobante:',leerDato('negocio',''));if(n!==null){guardar('negocio',n.trim().slice(0,60));pintar()}};
+$('negocio').onclick=async()=>{const n=await pedirTexto('Nombre en el comprobante',{texto:'Escribe el nombre de tu negocio:',valor:leerDato('negocio',''),placeholder:'Ej: Almacén Don Pepe'});if(n!==null){guardar('negocio',n.trim().slice(0,60));pintar()}};
 $('imprimirAuto').checked=leerDato('imprimirAuto',true);$('imprimirAuto').onchange=e=>guardar('imprimirAuto',e.target.checked);
 pc.onchange=()=>pintar();
-$('manual').onsubmit=e=>{
+$('manual').onsubmit=async e=>{
   e.preventDefault();const t=$('texto').value.trim();if(!t)return;
   // Acceso escondido para el administrador
   if(simple(t)==='cerrar sesion'){$('texto').value='';hallar();
@@ -1012,7 +1046,7 @@ $('manual').onsubmit=e=>{
   const r=hallar();if(r.length===1)return usarTexto(r[0].codigo);
   if(r.length)return estado('Elige uno de la lista.');
   if(/^(\d{8}|\d{12,14})$/.test(t)&&digito(t.slice(0,-1))!==t.at(-1)&&
-    !confirm('Ese código no cuadra: puede faltar o sobrar un número. ¿Usarlo igual?'))return;
+    !await confirmar('El código no cuadra',{texto:'Puede faltar o sobrar un número. ¿Usarlo igual?',ok:'Usar igual'}))return;
   if(!/\d/.test(t))return estado('No encontré ese producto.');
   usarTexto(t);
 };
@@ -1051,7 +1085,7 @@ function elegir(leidos){
 }
 async function leer(){
   if(!activa)return;
-  if(!document.hidden&&conCodigo())try{
+  if(!document.hidden&&conCodigo()&&!$('modal').open)try{
     const c=elegir((await detector.detect($('video'))).filter(x=>x.rawValue));fallas=0;
     if(c){
       // El mismo código cuenta otra vez solo si salió de cámara 1,5 s
