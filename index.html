@@ -22,7 +22,7 @@ ul{list-style:none;padding:0;margin:0 0 12px}
 nav{display:flex;gap:8px;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;position:sticky;top:0;z-index:5;background:#14181d;border-bottom:1px solid #2b323b}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px}nav i{font-style:normal;font-size:20px;line-height:1.1}
 #acciones{display:grid;gap:8px;margin-top:12px;position:sticky;bottom:0;z-index:3;background:#14181d;padding:8px 0}
-#visor{margin-top:12px}#producto{scroll-margin-top:100px}nav button{flex:1;padding:14px 6px;font-size:16px;background:#2b323b}#tipos,#tarifas{display:flex;gap:8px}#tipos button,#tarifas button{flex:1;background:#2b323b}#tarifas{margin-bottom:8px}#tMenor[aria-pressed=true]{background:#2f7df6!important}#tMayor[aria-pressed=true]{background:#1f8a4c!important}.mayor{color:#6fd69a!important}#tipos button[aria-pressed=true],nav button[aria-pressed=true]{background:#2f7df6}
+#visor{margin-top:12px}#producto{scroll-margin-top:100px}nav button{flex:1;padding:14px 6px;font-size:16px;background:#2b323b}#tarifas{display:flex;gap:8px}#tarifas button{flex:1;background:#2b323b}#tarifas{margin-bottom:8px}#tMenor[aria-pressed=true]{background:#2f7df6!important}#tMayor[aria-pressed=true]{background:#1f8a4c!important}.mayor{color:#6fd69a!important}nav button[aria-pressed=true]{background:#2f7df6}
 #visor{aspect-ratio:4/3!important}
 #ficha{background:#1f252c;border-radius:12px;padding:14px;margin:12px 0}#ficha b{font-size:21px;display:block;word-break:break-word}
 .bajo{color:#ffb454}#total{display:flex;justify-content:space-between;font-size:24px;font-weight:700;margin:12px 0}
@@ -43,7 +43,7 @@ li>.foto+div{flex:1;min-width:0}#ficha{display:flex;gap:14px;align-items:center}
 #pArchivo{position:absolute;opacity:0;width:1px;height:1px;padding:0}
 main{display:flex;flex-direction:column}main>*{flex:none}#der,#izq{display:contents}
 nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#producto{order:5}#manual{order:6}#halladas{order:7}#venta{order:8}
-#reponer,#traspasar,#inventario,#resumen,#ventas,#negocio,#respaldo{order:9}
+#agregarP,#reponer,#traspasar,#inventario,#resumen,#ventas,#negocio,#respaldo{order:9}
 #resumen{background:#1f252c;border-radius:12px;padding:14px;margin-bottom:8px}#resumen label{display:flex;gap:10px;align-items:center}
 #resumen input{color-scheme:dark;background:#2b323b;color:#fff}#totales div{display:flex;justify-content:space-between;padding:6px 0}#totales .t{font-size:22px;font-weight:700}
 button.peligro{background:#5a2323}
@@ -62,24 +62,32 @@ button.peligro{background:#5a2323}
   #manual{position:sticky;top:70px;z-index:4;background:#14181d;padding:6px 0 10px}
   #izq{display:block;grid-column:1;grid-row:2}#der{display:block;grid-column:2;grid-row:2;position:sticky;top:84px;max-height:calc(100vh - 96px);overflow:auto}
   #visor,#iniciar,#halladas{display:none!important}#manual{margin-top:0}#estado{margin-top:0}
-  #tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px}
+  #tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:10px;align-items:stretch}
   #tarjetas[hidden]{display:none!important}
-  #tarjetas button{background:#1f252c;text-align:left;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;cursor:pointer}
-  #tarjetas button{padding:10px}#tarjetas .foto{width:100%;height:130px;font-size:44px}#tarjetas button>div{flex:1}
-  #tarjetas button:hover{background:#2b323b}#tarjetas span{font-weight:400;font-size:15px;color:#a9b3bf}#tarjetas strong{font-size:18px}#tarjetas .bajo{color:#ffb454}
   #autoImp{display:flex;gap:10px;align-items:center;margin-top:14px}#autoImp input{flex:none;width:22px;height:22px}
-  #producto{max-width:560px}button{cursor:pointer}
+  #producto{max-width:760px}button{cursor:pointer}
   #cVolver{display:none}#clientes{max-width:760px}
   main.ancha{grid-template-columns:1fr 200px}
 }
-#tabla{width:100%;border-collapse:separate;border-spacing:0;margin-top:6px;font-size:16px}
-#tabla th{position:sticky;top:134px;z-index:3;background:#1f252c;padding:0;border-bottom:1px solid #3a434e}
-#tabla th button{width:100%;background:none;padding:12px 10px;font-size:15px;text-align:left;white-space:nowrap;border-radius:0}#tabla th button:hover{background:#2b323b}
-#tabla td{padding:7px 10px;border-bottom:1px solid #2b323b}#tabla .num,#tabla th.num button{text-align:right;white-space:nowrap}
-#tabla tbody tr{cursor:pointer}#tabla tbody tr:hover{background:#1f252c}
-#tabla .cod{font-family:ui-monospace,Consolas,monospace;font-size:15px;color:#c3ccd6;word-break:break-all}
-#tabla .prod{display:flex;gap:10px;align-items:center;background:none;padding:0;font-weight:600;text-align:left;width:100%}#tabla .prod .foto{width:38px;height:38px;font-size:16px}
-#tabla .deCaja{padding-left:48px;font-weight:400;color:#c3ccd6}
+.tarjeta{position:relative;display:flex;flex-direction:column;background:#1f252c;border-radius:14px;overflow:hidden;border:2px solid transparent}.tarjeta.lleva{border-color:#35c46a}
+.tarjeta .uno{flex:1;display:flex;flex-direction:column;gap:4px;background:none;border-radius:0;padding:10px;text-align:left}.tarjeta .uno:hover{background:#2b323b}.tarjeta .foto{width:100%;height:135px;font-size:44px;margin-bottom:4px}
+.tarjeta .nom{font-size:17px;line-height:1.25}.tarjeta .val{font-size:22px;font-weight:700}.tarjeta small,#tabla small{font-weight:400;font-size:14px;color:#a9b3bf}.tarjeta small.bajo,#tabla small.bajo{color:#ffb454}
+.tarjeta .lote,.hallada .lote{background:#2d3f57;border-radius:0;padding:11px 10px;font-size:15px;display:flex;justify-content:space-between;gap:8px}.tarjeta .lote:hover{background:#3a5170}
+.tarjeta .cuenta{position:absolute;top:8px;right:8px;background:#1f8a4c;color:#fff;font-weight:700;border-radius:20px;padding:4px 11px;box-shadow:0 1px 5px #0008}
+.hallada{flex-direction:column;gap:8px}.hallada .lote{border-radius:10px}
+li .cant input{width:66px;height:44px;padding:4px;text-align:center;font-weight:700;font-size:18px;flex:none;-moz-appearance:textfield}li .cant input::-webkit-inner-spin-button{display:none}li .cant{gap:6px}
+#producto{background:none;padding:0;gap:14px}.bloque{display:grid;gap:12px;background:#1f252c;border-radius:14px;padding:16px}.bloque h3{margin:0;font-size:18px}.bloque[hidden]{display:none}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}.dos button{background:#2b323b}.dos button[aria-pressed=true]{background:#2f7df6}#pBotones button:first-child{background:#2f7df6}
+#pBotones{position:sticky;bottom:0;background:#14181d;padding:10px 0;z-index:3}.frase{color:#6fd69a;min-height:1.2em}#pError{color:#ffb454;font-weight:600}#pError:empty{display:none}#pHoy{font-size:20px;font-weight:700;margin-bottom:10px}
+.filaCaja{display:grid;gap:10px;border-bottom:1px solid #3a434e;padding-bottom:14px;margin-bottom:14px}.filaCaja .sec{justify-self:start;padding:9px 14px;font-size:15px}
+#agregarP{margin:4px 0 12px}#pCodigo:disabled{background:#2b323b;color:#c3ccd6;-webkit-text-fill-color:#c3ccd6;opacity:1}@media(min-width:900px){main.ancha #ficha{display:none}}@media(max-width:560px){nav span{white-space:nowrap;letter-spacing:-.2px}#mInv span{font-size:12px}}
+#tabla{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:17px}
+#tabla th{position:sticky;top:134px;z-index:3;background:#14181d;padding:0}
+#tabla th button{width:100%;background:none;padding:8px 12px;font-size:15px;color:#a9b3bf;text-align:left;white-space:nowrap}#tabla th button:hover{color:#fff}
+#tabla td{padding:10px 12px;background:#1f252c;vertical-align:middle}#tabla td:first-child{border-radius:12px 0 0 12px}#tabla td:last-child{border-radius:0 12px 12px 0;text-align:right}#tabla tbody tr{cursor:pointer}#tabla tbody tr:hover td{background:#2b323b}
+#tabla small{display:block}#tabla .cod{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}#tabla b{font-size:18px;white-space:nowrap}
+#tabla .prod{display:flex;gap:14px;align-items:center}#tabla .prod .foto{width:64px;height:64px;font-size:26px}#tabla .nada{color:#6b7580}
+#inventario li{cursor:pointer;align-items:center}#inventario b{white-space:nowrap}
 @media print{
   body{background:#fff;color:#000}main{display:none!important}
   #comprobante{display:block;width:72mm;max-width:100%;font:13px/1.35 system-ui}
@@ -146,28 +154,43 @@ button.peligro{background:#5a2323}
 </section>
 </div>
 <div id="izq">
-<form id="producto" hidden>
+<form id="producto" hidden novalidate>
   <h2 id="pTitulo"></h2>
-  <div id="tipos"><button type="button" id="tUnidad">Es una unidad</button><button type="button" id="tCaja">Es una caja</button></div>
-  <label class="caja">¿Qué producto trae?<select id="cUnidad"></select></label>
-  <label class="caja">Unidades por caja<input id="cUnidades" type="number" inputmode="numeric" min="1" step="1" placeholder="Ej: 15"></label>
-  <label class="caja">Precio de la caja completa ($)<input id="cPrecio" type="number" inputmode="numeric" min="0" step="1"></label>
-  <div class="suelto" id="pFoto"><div id="pVista"></div>
-    <label class="boton">Poner foto<input type="file" id="pArchivo" accept="image/*"></label><button type="button" id="pQuitar" class="sec">Quitar</button></div>
-  <label class="suelto">Nombre de la unidad<input id="pNombre" required maxlength="200" autocomplete="off" placeholder="Ej: Arroz 1 kg"></label>
-  <label class="suelto">Precio por unidad ($)<input id="pPrecio" required type="number" inputmode="numeric" min="0" step="1"></label>
-  <label class="suelto">Precio por mayor, cada unidad ($, opcional)<input id="pMayor" type="number" inputmode="numeric" min="0" step="1"></label>
-  <label class="suelto">Cobrarlo automáticamente desde (opcional)<input id="pDesde" type="number" inputmode="numeric" min="2" step="1" placeholder="Ej: 12 unidades"></label>
-  <label><span id="pCantTxt"></span><input id="pCant" required type="number" inputmode="numeric" min="0" step="1"></label>
-  <label class="suelto">Avisar cuando queden (opcional)<input id="pMinimo" type="number" inputmode="numeric" min="0" step="1" placeholder="Ej: 10 unidades"></label>
-  <label class="existe">Corregir stock a (opcional, reemplaza el actual)<input id="pFijar" type="number" inputmode="numeric" min="0" step="1"></label>
-  <button>Guardar</button><button type="button" id="pCancelar" class="sec">Cancelar</button>
-  <button type="button" id="pEliminar" class="peligro">Eliminar</button>
+  <div class="bloque" id="pQueEs" hidden>
+    <h3>El código que leíste es de…</h3>
+    <div class="dos"><button type="button" id="tUnidad">Una unidad</button><button type="button" id="tCaja">📦 Una caja</button></div>
+    <label id="pDeCual">¿De qué producto es la caja?<select id="pExistente"></select></label>
+  </div>
+  <div class="bloque">
+    <div id="pFoto"><div id="pVista"></div>
+      <label class="boton">📷 Foto<input type="file" id="pArchivo" accept="image/*"></label><button type="button" id="pQuitar" class="sec">Quitar</button></div>
+    <label>Nombre<input id="pNombre" maxlength="200" autocomplete="off" placeholder="Ej: Arroz Miraflores 1 kg"></label>
+    <label>Código de la unidad<input id="pCodigo" maxlength="300" autocomplete="off" placeholder="Escanéalo, o déjalo vacío si no tiene"></label>
+  </div>
+  <div class="bloque"><h3>💲 Precio</h3>
+    <div class="dos">
+      <label>1 unidad vale<input id="pPrecio" type="number" inputmode="numeric" min="0" step="1" placeholder="$"></label>
+      <label>Por mayor, cada una<input id="pMayor" type="number" inputmode="numeric" min="0" step="1" placeholder="Opcional"></label>
+      <label>Llevando desde<input id="pDesde" type="number" inputmode="numeric" min="2" step="1" placeholder="Ej: 10"></label>
+    </div><div class="frase" id="pFrase"></div>
+  </div>
+  <div class="bloque"><h3>📦 Caja</h3><div id="pCajas"></div><button type="button" id="pMasCaja" class="sec"></button></div>
+  <div class="bloque"><h3>🔢 Stock</h3>
+    <div id="pModo"><div id="pHoy"></div><div class="dos"><button type="button" id="pSumar">Llegó mercadería</button><button type="button" id="pContar">Corregir stock</button></div></div>
+    <div class="dos"><label id="pCajasNL"><span></span><input id="pCajasN" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+      <label><span id="pCantTxt"></span><input id="pCant" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label></div>
+    <div class="frase" id="pTotal"></div>
+    <label>Avisar cuando queden (opcional)<input id="pMinimo" type="number" inputmode="numeric" min="0" step="1" placeholder="Ej: 20 unidades"></label>
+  </div>
+  <div id="pError" role="alert"></div>
+  <div class="dos" id="pBotones"><button>Guardar</button><button type="button" id="pCancelar" class="sec">Cancelar</button></div>
+  <button type="button" id="pEliminar" class="peligro">Eliminar producto</button>
 </form>
 <form id="manual"><input id="texto" aria-label="Nombre o código" placeholder="O busca por nombre o código" autocomplete="off"><button>Buscar</button></form>
 <ul id="halladas"></ul>
 <div id="tarjetas"></div>
 
+<button id="agregarP" class="ancho" hidden>＋ Agregar producto</button>
 <button id="reponer" class="sec ancho" hidden></button>
 <button id="traspasar" class="ancho" hidden>Traer mis datos desde la planilla</button>
 <table id="tabla" hidden><thead><tr id="tCab"></tr></thead><tbody id="tCuerpo"></tbody></table>
@@ -340,17 +363,31 @@ function textoStock(p){
   const n=Math.floor(p.stock/p.unidades),r=p.stock%p.unidades;
   return `Stock: ${p.stock} unidades (${n} ${n===1?'caja':'cajas'}${r?` y ${r} ${r===1?'suelta':'sueltas'}`:''})`;
 }
+/** Unidades que lleva de cada producto, sumando sueltas y cajas. */
+function unidadesEnVenta(){const t={};carro.forEach(i=>{const u=i.unidad||i.codigo;t[u]=(t[u]||0)+i.cantidad*(i.unidades||1)});return t}
 /** Pone a cada línea el precio que corresponde: por mayor si se eligió arriba o si llega a la cantidad. */
 function ponerPrecios(){
+  const lleva=unidadesEnVenta();
   for(const i of carro){
     const p=buscar(i.codigo);if(!p)continue;
-    i.mayor=!i.unidad&&p.mayor>0&&(tarifa==='mayor'||p.mayorDesde>0&&i.cantidad>=p.mayorDesde);
+    i.mayor=!i.unidad&&p.mayor>0&&(tarifa==='mayor'||p.mayorDesde>0&&lleva[i.codigo]>=p.mayorDesde);
     i.precio=i.mayor?p.mayor:p.precio;
   }
   guardar('carro',carro);
 }
+const cajasDe=u=>[...listaCajas().values()].filter(c=>c.unidad===u).sort((a,b)=>a.unidades-b.unidades);
+const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
+/** 105 unidades con cajas de 10 → "10 cajas + 5". */
+function enCajas(n,c){
+  if(!c||n<c.unidades)return '';const k=Math.floor(n/c.unidades),r=n%c.unidades;
+  return plural(k,'caja','cajas')+(r?` + ${r}`:'');
+}
+/** Redibuja cuando el mouse ya se soltó: si no, el botón que están apretando desaparecería antes del clic. */
+let apretando=false;
+addEventListener('pointerdown',()=>apretando=true,true);for(const e of ['pointerup','pointercancel'])addEventListener(e,()=>apretando=false,true);
+const redibujar=()=>setTimeout(()=>apretando?redibujar():pintar(),60);
 const ponerTarifa=t=>{tarifa=t;guardar('tarifa',t);pintar();enfocar()};
-const textoMayor=p=>p.mayor>0?`Mayor ${pesos(p.mayor)}`+(p.mayorDesde>0?` desde ${p.mayorDesde}`:''):'';
+const textoMayor=p=>p.mayor>0?(p.mayorDesde>0?`${p.mayorDesde} o más: `:'Por mayor: ')+`${pesos(p.mayor)} c/u`:'';
 /** Las cajas cuentan como venta por mayor. */
 const porMayor=v=>suma(v.items.filter(i=>i.mayor||i.unidades>1));
 function pintar(){
@@ -365,12 +402,13 @@ function pintar(){
   if(!faltan.length)soloReponer=false;$('reponer').hidden=!inv||!!editando||!faltan.length;
   $('reponer').textContent=soloReponer?'Ver todo el inventario':`⚠ Por reponer: ${faltan.length}`;
   const pedido={};carro.forEach(i=>{const u=i.unidad||i.codigo;pedido[u]=(pedido[u]||0)+i.cantidad*(i.unidades||1)});
-  $('lista').replaceChildren(...carro.map(i=>{
+  // Si está escribiendo una cantidad no se redibuja la lista, para no quitarle el cursor
+  if(!document.activeElement?.matches?.('#lista input'))$('lista').replaceChildren(...carro.map(i=>{
     const u=i.unidad||i.codigo,p=m.get(u),li=el('li'),a=el('div',i.nombre),c=el('div',null,'cant');
     a.append(el('small',`${pesos(i.precio)} c/u · ${pesos(i.precio*i.cantidad)}`));
     if(i.mayor)a.append(el('small','Precio por mayor','mayor'));
     else if(p&&!i.unidad){
-      if(p.mayor>0)a.append(el('small',textoMayor(p)));
+      if(p.mayor>0)a.append(el('small',p.mayorDesde>0?`Lleva ${p.mayorDesde-pedido[u]} más y baja a ${pesos(p.mayor)} c/u`:textoMayor(p)));
       else if(tarifa==='mayor')a.append(el('small','Sin precio por mayor: se cobra el normal','bajo'));
     }
     if(p&&pedido[u]>p.stock)a.append(el('small',`Solo quedan ${p.stock} unidades en stock`,'bajo'));
@@ -378,15 +416,18 @@ function pintar(){
     menos.setAttribute('aria-label','Quitar uno');mas.setAttribute('aria-label','Agregar uno');
     menos.onclick=()=>{if(--i.cantidad<1)carro=carro.filter(x=>x!==i);guardar('carro',carro);pintar()};
     mas.onclick=()=>{i.cantidad++;guardar('carro',carro);pintar()};
-    c.append(menos,el('span',i.cantidad),mas);li.append(verFoto(u,i.nombre),a,c);return li}));
+    const q=el('input');q.type='number';q.inputMode='numeric';q.min=0;q.step=1;q.value=i.cantidad;q.setAttribute('aria-label','Cantidad de '+i.nombre);
+    q.onfocus=()=>q.select();q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur();enfocar()}};
+    q.onchange=()=>{const n=Math.floor(Number(q.value));if(q.value===''||!(n>=0)||n>99999){q.value=i.cantidad;return}
+      if(n)i.cantidad=n;else carro=carro.filter(x=>x!==i);guardar('carro',carro);redibujar()};
+    c.append(menos,q,mas);const ec=!i.unidad&&enCajas(i.cantidad,cajasDe(i.codigo)[0]);if(ec)a.append(el('small','= '+ec));li.append(verFoto(u,i.nombre),a,c);return li}));
   $('cobro').hidden=!carro.length;$('monto').textContent=pesos(suma(carro));pintarVuelto();
-  const porUnidad=[...listaCajas().values()];
-  const filaInv=(codigo,titulo,detalle,bajo)=>{const li=el('li'),a=el('div',titulo),b=el('button','Editar','sec');
-    a.append(el('small',detalle,bajo?'bajo':''));b.onclick=()=>abrirProducto(codigo);if(titulo[0]!=='↳')li.append(verFoto(codigo,titulo));li.append(a,b);return li};
-  $('inventario').replaceChildren(...(soloReponer?faltan:[...m.values()]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).flatMap(p=>{
-    const cs=porUnidad.filter(c=>c.unidad===p.codigo);
-    return [filaInv(p.codigo,p.nombre,`${pesos(p.precio)} · ${textoStock({...p,unidades:cs[0]?.unidades})}`+(p.mayor?` · ${textoMayor(p)}`:'')+(p.minimo?` · Mínimo: ${p.minimo}`:''),faltaStock(p)),
-      ...cs.map(c=>filaInv(c.codigo,`↳ Caja de ${c.unidades}`,pesos(c.precio)))]}));
+  $('agregarP').hidden=!inv||!!editando;
+  if(inv&&!pc.matches)$('inventario').replaceChildren(...(soloReponer?faltan:[...m.values()]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(p=>{
+    const li=el('li'),a=el('div',p.nombre),s=el('div'),cs=cajasDe(p.codigo);
+    a.append(el('small',`${pesos(p.precio)} c/u`));if(p.mayor>0)a.append(el('small',textoMayor(p),'mayor'));cs.forEach(c=>a.append(el('small',`📦 Caja de ${c.unidades}: ${pesos(c.precio)}`)));
+    s.append(el('b',p.stock,faltaStock(p)?'bajo':''),el('small',enCajas(p.stock,cs[0])||'en stock'));s.style.textAlign='right';
+    li.onclick=()=>abrirProducto(p.codigo);li.append(verFoto(p.codigo,p.nombre),a,s);return li}));
   $('negocio').hidden=modo!=='ventas'||!pc.matches;$('negocio').textContent='Nombre en el comprobante: '+(leerDato('negocio','')||'sin definir');
   $('tarjetas').hidden=!vender||!!editando;pintarTarjetas();pintarTabla();
   $('traspasar').hidden=!inv||!!editando||!sincronizado||m.size>0;
@@ -531,7 +572,7 @@ function aviso(){
 function recibir(codigo){
   if(ES_PLANILLA.test(codigo))return;
   if(!conCodigo())return;
-  if(editando){if(esCaja&&codigo!==editando)fijarUnidad(codigo);return}
+  if(editando)return leerEnFicha(codigo);
   aviso();
   const p=buscar(codigo);
   if(modo!=='vender')return abrirProducto(codigo);
@@ -542,53 +583,97 @@ function recibir(codigo){
   agregarAlCarro(p);
 }
 function agregarAlCarro(p){
-  const i=carro.find(x=>x.codigo===p.codigo);
-  if(i)i.cantidad++;else carro.unshift({codigo:p.codigo,nombre:p.nombre,precio:p.precio,cantidad:1,...(p.unidades&&{unidad:p.unidad,unidades:p.unidades})});
-  guardar('carro',carro);ficha(p);estado('Agregado a la venta');pintar();
+  let codigo=p.codigo,n=1,dato=p;
+  if(p.unidad){
+    // Si la caja vale lo mismo que sus unidades por separado, se suma a la misma línea
+    const u=productos().get(p.unidad),c=u.mayor>0&&u.mayorDesde>0&&p.unidades>=u.mayorDesde?u.mayor:u.precio;
+    if(p.precio===c*p.unidades){codigo=u.codigo;n=p.unidades;dato=u}
+  }
+  const i=carro.find(x=>x.codigo===codigo);
+  if(i)i.cantidad+=n;else carro.unshift({codigo,nombre:dato.nombre,precio:dato.precio,cantidad:n,...(dato.unidades&&{unidad:dato.unidad,unidades:dato.unidades})});
+  guardar('carro',carro);ficha(p);estado(p.unidades?`Agregada 1 caja de ${p.unidades}`:'Agregado a la venta');pintar();
 }
 let alturaLista=0;
-function abrirProducto(codigo){
+const num=id=>Number($(id).value)||0;
+let fichaDe=null, leido='', contar=false;
+/** Una sola ficha por producto: unidad, precio por mayor, cajas y stock. fichaDe es el producto que se edita, o null si es nuevo. */
+function abrirProducto(codigo,cajaNueva=''){
+  const c=listaCajas().get(codigo);if(c&&productos().has(c.unidad))codigo=c.unidad;
+  const dentro=unidadDe(codigo);if(!productos().has(codigo)&&dentro&&productos().has(dentro))return abrirProducto(dentro,codigo);
   if(!editando)alturaLista=scrollY;
-  const m=productos(),p=buscar(codigo),caja=listaCajas().get(codigo),dentro=unidadDe(codigo);editando=codigo;fotoNueva=undefined;ficha(p);
-  $('pTitulo').textContent=caja?'Editar caja':p?'Editar producto':'Código nuevo: '+codigo;
-  // Una unidad que ya tiene cajas asociadas no puede pasar a ser caja
-  $('tipos').hidden=!!caja||[...listaCajas().values()].some(c=>c.unidad===codigo);
-  const ops=[...m.values()].filter(x=>x.codigo!==codigo).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(x=>new Option(x.nombre,x.codigo));
-  if(dentro&&!m.has(dentro))ops.push(new Option(`Crear la unidad ${dentro} (sugerida, confírmala)`,dentro));
-  const vacio=new Option('Escanea una unidad o elígela aquí','');vacio.disabled=true;
-  $('cUnidad').replaceChildren(vacio,...ops);$('cUnidad').value=caja?.unidad??(m.has(dentro)?dentro:'');
-  $('cUnidades').value=caja?.unidades??'';$('cPrecio').value=caja?.precio??(p&&!caja?p.precio:'');
-  $('pNombre').value=caja?'':p?.nombre??'';$('pPrecio').value=caja?'':p?.precio??'';
-  $('pMinimo').value=!caja&&p?.minimo||'';$('pMayor').value=!caja&&p?.mayor||'';$('pDesde').value=!caja&&p?.mayorDesde||'';
-  $('pFijar').value='';$('pEliminar').hidden=!p;
-  vistaFoto();
-  $('producto').dataset.stock=p&&!caja?p.stock:'';
-  elegirTipo(!!caja||(!p&&!!dentro));pintar();
-  if(!p&&dentro)estado(m.has(dentro)?'Caja reconocida: revisa que el producto sea el correcto.':'Parece una caja. Ahora escanea una unidad de adentro.');
-  $('producto').scrollIntoView({block:'start'});
+  const p=productos().get(codigo);fichaDe=p||null;leido=p?'':codigo;contar=false;editando=codigo||'(nuevo)';fotoNueva=undefined;ficha();
+  $('pTitulo').textContent=p?'Editar producto':'Producto nuevo';$('pError').textContent='';
+  $('pNombre').value=p?.nombre||'';$('pCodigo').value=p?(codigo.startsWith('SIN-')?'Sin código':codigo):codigo;$('pCodigo').disabled=!!p;
+  $('pPrecio').value=p?.precio??'';$('pMayor').value=p?.mayor||'';$('pDesde').value=p?.mayorDesde||'';$('pMinimo').value=p?.minimo||'';
+  $('pCajasN').value=$('pCant').value='';$('pCajas').replaceChildren();$('pEliminar').hidden=!p;
+  if(p)cajasDe(codigo).forEach(filaCaja);
+  $('pQueEs').hidden=!leido;
+  if(leido){
+    $('pExistente').replaceChildren(new Option('＋ Un producto nuevo',''),...[...productos().values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(x=>new Option(x.nombre,x.codigo)));
+    codigoEs(!!dentro);
+  }
+  if(cajaNueva)filaCaja({codigo:cajaNueva,nueva:true});
+  pintar();vistaFoto();cuentas();$('producto').scrollIntoView({block:'start'});
+  if(cajaNueva)estado(`Caja de ${p.nombre}. Completa cuántas trae y su precio.`);
+  else if(pc.matches)$(leido||p?'pNombre':'pCodigo').focus({preventScroll:true});
 }
-/** Con la ficha de caja abierta, el siguiente código comercial escaneado es la unidad que trae. */
-function fijarUnidad(codigo){
-  const p=productos().get(codigo);
-  if(listaCajas().has(codigo)||!p&&!/^(\d{8}|\d{12,13})$/.test(codigo)||$('cUnidad').value===codigo)return;
-  aviso();
-  if(![...$('cUnidad').options].some(o=>o.value===codigo))$('cUnidad').add(new Option(`Crear la unidad ${codigo}`,codigo));
-  $('cUnidad').value=codigo;campos();
-  estado(p?'Unidad reconocida: '+p.nombre:'Unidad leída. Completa su nombre y precio.');
+/** El código leído puede ser de la unidad o de la caja. */
+function codigoEs(caja){
+  $('tUnidad').setAttribute('aria-pressed',!caja);$('tCaja').setAttribute('aria-pressed',caja);$('pDeCual').hidden=!caja;
+  $('pCajas').querySelectorAll('.filaCaja').forEach(f=>{if(f.querySelector('.cC').value===leido)f.remove()});
+  $('pCodigo').value=caja?'':leido;if(caja){filaCaja({codigo:leido,nueva:true});estado('Ahora escanea una unidad de adentro, o elige el producto.')}
+  cuentas();
 }
-function elegirTipo(caja){
-  esCaja=caja;$('tUnidad').setAttribute('aria-pressed',!caja);$('tCaja').setAttribute('aria-pressed',caja);
-  const existe=!!buscar(editando),previo=$('producto').dataset.stock;
-  $('pCantTxt').textContent=caja?(previo!==''?'Cajas que tienes (se suman como unidades)':'Cajas que llegaron (se suman al stock)'):existe?'Unidades que llegaron (se suman al stock)':'Stock inicial';
-  $('pCant').value=caja&&previo!==''?Math.max(0,previo):existe?0:'';campos();
+function filaCaja(c={nueva:true}){
+  const f=el('div',null,'filaCaja'),d=el('div',null,'dos'),t=el('div',null,'frase'),campo=(txt,cls,num,v,ph)=>{const l=el('label',txt),i=el('input',null,cls);
+    if(num){i.type='number';i.inputMode='numeric';i.min=0;i.step=1}else i.maxLength=300;i.autocomplete='off';i.value=v??'';i.placeholder=ph;l.append(i);return l};
+  d.append(campo('La caja trae','cU',1,c.unidades,'Ej: 10'),campo('La caja vale','cP',1,c.precio,'$'));
+  t.classList.add('cT');const q=el('button','Quitar caja','sec');q.type='button';q.onclick=()=>{f.remove();cuentas()};
+  f.append(d,t,campo('Código de la caja','cC',0,(c.codigo||'').startsWith('CAJA-')?'':c.codigo,'Escanéalo, o déjalo vacío si no tiene'),q);
+  f.dataset.antes=c.nueva?'':c.codigo;
+  // El precio se propone solo mientras no lo escriban
+  if(c.nueva)f.dataset.auto=1;f.querySelector('.cP').addEventListener('input',()=>delete f.dataset.auto);
+  $('pCajas').append(f);return f;
 }
-/** Muestra solo los campos que corresponden; los ocultos no se validan. */
-function campos(){
-  const crear=esCaja&&$('cUnidad').value&&!productos().has($('cUnidad').value);
-  const ver=(sel,si)=>document.querySelectorAll('#producto '+sel).forEach(l=>{l.hidden=!si;l.querySelectorAll('input,select').forEach(i=>{i.disabled=!si;i.required=si})});
-  ver('.caja',esCaja);ver('.suelto',!esCaja||crear);ver('.existe',!esCaja&&!!buscar(editando));$('pFijar').required=$('pMayor').required=$('pDesde').required=$('pMinimo').required=$('pArchivo').required=false;
+const filasCaja=()=>[...$('pCajas').children].map(f=>({f,unidades:Math.floor(Number(f.querySelector('.cU').value)||0),precio:f.querySelector('.cP').value,codigo:f.querySelector('.cC').value.trim(),antes:f.dataset.antes}));
+/** Textos de ayuda que se actualizan mientras escriben. */
+function cuentas(){
+  const pr=num('pPrecio'),my=num('pMayor'),de=num('pDesde');
+  $('pFrase').textContent=pr&&my&&de?`1 a ${de-1} unidades: ${pesos(pr)} c/u · ${de} o más: ${pesos(my)} c/u`:pr&&my?`Se cobra ${pesos(my)} solo al tocar "Por mayor" en la venta.`:'';
+  for(const {f,unidades} of filasCaja()){
+    const i=f.querySelector('.cP'),sug=my&&(!de||unidades>=de)?my:pr;
+    if(f.dataset.auto)i.value=unidades&&sug?unidades*sug:'';
+    f.querySelector('.cT').textContent=unidades>0&&Number(i.value)?`Cada unidad sale a ${pesos(Number(i.value)/unidades)}`:'';
+  }
+  const fs=filasCaja(),u=fs[0]?.unidades||0,n=num('pCant')+num('pCajasN')*u,hoy=fichaDe?.stock||0,c0=u?{unidades:u}:null;
+  $('pMasCaja').textContent=fs.length?'＋ Otra caja distinta':'＋ También se vende por caja';
+  $('pCajasNL').hidden=!u;$('pCajasNL').firstChild.textContent=`Cajas de ${u}`;$('pCantTxt').textContent=u?'Unidades sueltas':'Unidades';
+  $('pModo').hidden=!fichaDe;$('pHoy').textContent=`Hoy hay ${hoy}`+(enCajas(hoy,c0)?` (${enCajas(hoy,c0)})`:'');
+  $('pSumar').setAttribute('aria-pressed',!contar);$('pContar').setAttribute('aria-pressed',contar);
+  const puso=$('pCant').value!==''||$('pCajasN').value!=='',q=fichaDe&&!contar?hoy+n:n;
+  $('pTotal').textContent=puso?`${fichaDe?'Quedará':'Total:'} ${q} unidades`+(enCajas(q,c0)?` (${enCajas(q,c0)})`:''):contar?'Escribe cuánto hay de verdad.':'';
 }
-$('tUnidad').onclick=()=>elegirTipo(false);$('tCaja').onclick=()=>{elegirTipo(true);if(!$('cUnidad').value)estado('Ahora escanea una unidad de adentro, o elígela en la lista.')};$('cUnidad').onchange=campos;
+$('producto').addEventListener('input',cuentas);
+// Enter pasa al campo siguiente: así la pistola lectora no guarda la ficha a medias
+$('producto').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!e.target.matches('input:not([type=file])'))return;
+  e.preventDefault();const l=[...$('producto').querySelectorAll('input:not([type=file]):not(:disabled),#pBotones button')].filter(x=>x.offsetParent);l[l.indexOf(e.target)+1]?.focus();
+});
+$('tUnidad').onclick=()=>codigoEs(false);$('tCaja').onclick=()=>codigoEs(true);
+$('pExistente').onchange=e=>{if(e.target.value){const c=leido;abrirProducto(e.target.value,c)}};
+$('pMasCaja').onclick=()=>{filaCaja().querySelector('.cU').focus();cuentas()};
+$('pSumar').onclick=()=>{contar=false;cuentas()};$('pContar').onclick=()=>{contar=true;cuentas();$('pCant').focus()};
+$('agregarP').onclick=()=>abrirProducto('');
+/** Con la ficha abierta, el código escaneado llena el primer casillero de código vacío. */
+function leerEnFicha(codigo){
+  if(codigo===$('pCodigo').value||filasCaja().some(x=>x.codigo===codigo))return;
+  const otro=buscar(codigo);if(otro){aviso();return estado(`Ese código ya es de ${otro.nombre}.`)}
+  const caja=filasCaja().find(x=>!x.codigo);
+  if(!fichaDe&&!$('pCodigo').value){$('pCodigo').value=codigo;estado('Código de la unidad leído.')}
+  else if(caja){caja.f.querySelector('.cC').value=codigo;estado('Código de la caja leído.')}
+  else return estado('Si ese código es de la caja, toca "También se vende por caja" y escanéalo de nuevo.');
+  aviso();cuentas();
+}
 /** Al cerrar la ficha vuelve al mismo punto de la lista. */
 const cerrarProducto=()=>{editando=null;ficha();pintar();enfocar();scrollTo(0,modo==='inventario'?alturaLista:0)};
 $('pArchivo').onchange=async e=>{
@@ -600,32 +685,42 @@ $('pArchivo').onchange=async e=>{
 $('pQuitar').onclick=()=>{fotoNueva='';vistaFoto()};
 $('pCancelar').onclick=()=>{cerrarProducto();estado('')};
 $('producto').onsubmit=e=>{
-  e.preventDefault();const codigo=editando,nuevo=!buscar(codigo),nombre=$('pNombre').value.trim(),cantidad=Number($('pCant').value);
-  const anotar=o=>cola.push({uid:nuevoId(),fecha:new Date().toISOString(),...o});
-  const crear=!$('pNombre').disabled;if(crear&&!nombre)return;
-  if(crear){
-    const n=Number($('pPrecio').value),my=Number($('pMayor').value);
-    if(!my&&$('pDesde').value)return estado('Falta el precio por mayor.');
-    if(my>n&&!confirm(`El precio por mayor (${pesos(my)}) es más alto que el normal (${pesos(n)}). ¿Guardar igual?`))return;
+  e.preventDefault();const mal=(t,c)=>{$('pError').textContent=t;c?.focus()};$('pError').textContent='';
+  const nombre=$('pNombre').value.trim(),precio=num('pPrecio'),mayor=num('pMayor'),mayorDesde=num('pDesde'),ps=productos(),cs=listaCajas();
+  if(!nombre)return mal('Falta el nombre.',$('pNombre'));
+  if($('pPrecio').value===''||precio<0)return mal('Falta el precio de la unidad.',$('pPrecio'));
+  if(mayorDesde&&!mayor)return mal('Falta el precio por mayor.',$('pMayor'));
+  if(mayor>precio&&!confirm(`El precio por mayor (${pesos(mayor)}) es más alto que el normal (${pesos(precio)}). ¿Guardar igual?`))return;
+  const escrito=$('pCodigo').value.trim(),codigo=fichaDe?.codigo||escrito||'SIN-'+nuevoId().slice(0,8).toUpperCase(),usado=c=>ps.get(c)||cs.get(c)&&ps.get(cs.get(c).unidad);
+  if(!fichaDe&&usado(codigo))return mal(`Ese código ya es de ${usado(codigo).nombre}.`,$('pCodigo'));
+  const filas=filasCaja(),vistos=new Set([codigo]);
+  for(const x of filas){
+    if(x.unidades<2)return mal('¿Cuántas unidades trae la caja?',x.f.querySelector('.cU'));
+    if(x.precio==='')return mal('Falta el precio de la caja.',x.f.querySelector('.cP'));
+    if(!x.codigo)x.codigo=`CAJA-${codigo}-${x.unidades}`;
+    const ajena=ps.has(x.codigo)||cs.has(x.codigo)&&cs.get(x.codigo).unidad!==codigo;
+    if(ajena)return mal(`El código de la caja ya es de ${usado(x.codigo)?.nombre}. Si lo creaste como producto aparte, elimínalo primero.`,x.f.querySelector('.cC'));
+    if(vistos.has(x.codigo))return mal('La caja y la unidad no pueden tener el mismo código.',x.f.querySelector('.cC'));vistos.add(x.codigo);
   }
-  if(esCaja){
-    const unidad=$('cUnidad').value;if(!unidad)return;
-    if(crear)anotar({accion:'producto',codigo:unidad,nombre,precio:Number($('pPrecio').value),minimo:Number($('pMinimo').value),mayor:Number($('pMayor').value),mayorDesde:Number($('pDesde').value),cantidad:0});
-    anotar({accion:'caja',codigo,unidad,unidades:Number($('cUnidades').value),precio:Number($('cPrecio').value),cantidad});
-  }else anotar({accion:'producto',codigo,nombre,precio:Number($('pPrecio').value),minimo:Number($('pMinimo').value),mayor:Number($('pMayor').value),mayorDesde:Number($('pDesde').value),cantidad,
-    ...(!$('pFijar').disabled&&$('pFijar').value!==''&&{fijar:Number($('pFijar').value)})});
-  if(fotoNueva!==undefined&&crear){
-    const c=esCaja?$('cUnidad').value:codigo;anotar({accion:'foto',codigo:c,foto:fotoNueva});ponerFoto(c,'v'+cola.at(-1).uid,fotoNueva);
-  }
-  guardar('nCola',cola);document.activeElement?.blur();cerrarProducto();const p=buscar(codigo);
-  carro=carro.map(i=>{const x=buscar(i.codigo);
-    return x?{codigo:x.codigo,nombre:x.nombre,precio:x.precio,cantidad:i.cantidad,...(x.unidades&&{unidad:x.unidad,unidades:x.unidades})}:i});
+  if(!fichaDe&&!escrito&&leido&&!confirm('Falta el código de la unidad: no se podrá vender escaneando la unidad. ¿Guardar igual?'))return;
+  if(!fichaDe&&[...ps.values()].some(x=>simple(x.nombre)===simple(nombre))&&!confirm(`Ya existe un producto llamado ${nombre}. ¿Crear otro igual?`))return;
+  const puso=$('pCant').value!==''||$('pCajasN').value!=='',n=num('pCant')+num('pCajasN')*(filas[0]?.unidades||0);
+  if(contar&&!puso)return mal('Escribe cuánto stock hay.',$('pCant'));
+  const nuevo=!fichaDe,leidoAntes=leido,anotar=o=>cola.push({uid:nuevoId(),fecha:new Date().toISOString(),...o});
+  anotar({accion:'producto',codigo,nombre,precio,minimo:num('pMinimo'),mayor,mayorDesde,cantidad:contar?0:n,...(contar&&{fijar:n})});
+  const antes=cajasDe(codigo);
+  for(const c of antes)if(!vistos.has(c.codigo))anotar({accion:'eliminar',codigo:c.codigo,nombre:`${nombre} (caja x${c.unidades})`,esCaja:true,cajas:[]});
+  for(const x of filas){const c=cs.get(x.codigo),pr=Number(x.precio);
+    if(!c||c.unidades!==x.unidades||c.precio!==pr)anotar({accion:'caja',codigo:x.codigo,unidad:codigo,unidades:x.unidades,precio:pr,cantidad:0})}
+  if(fotoNueva!==undefined){anotar({accion:'foto',codigo,foto:fotoNueva});ponerFoto(codigo,'v'+cola.at(-1).uid,fotoNueva)}
+  guardar('nCola',cola);document.activeElement?.blur();cerrarProducto();
+  carro=carro.filter(i=>buscar(i.codigo)).map(i=>{const x=buscar(i.codigo);return {codigo:x.codigo,nombre:x.nombre,precio:x.precio,cantidad:i.cantidad,...(x.unidades&&{unidad:x.unidad,unidades:x.unidades})}});
   guardar('carro',carro);
-  if(nuevo&&modo==='vender')agregarAlCarro(p);else{ficha(p);pintar()}
+  if(nuevo&&modo==='vender')agregarAlCarro(buscar(leidoAntes)||buscar(codigo));else{ficha(buscar(codigo));pintar()}
   estado('Guardando…');enviar();
 };
 $('pEliminar').onclick=()=>{
-  const codigo=editando,p=buscar(codigo),caja=listaCajas().has(codigo),suyas=caja?[]:[...listaCajas().values()].filter(c=>c.unidad===codigo).map(c=>c.codigo);
+  const p=fichaDe,codigo=p.codigo,caja=false,suyas=cajasDe(codigo).map(c=>c.codigo);
   if(!confirm(`¿Eliminar ${p.nombre}?`+(suyas.length?' También se eliminará su caja.':'')+' Las ventas ya hechas se conservan.'))return;
   cola.push({accion:'eliminar',uid:nuevoId(),fecha:new Date().toISOString(),codigo,nombre:p.nombre,esCaja:caja,cajas:suyas});guardar('nCola',cola);
   carro=carro.filter(i=>i.codigo!==codigo&&!suyas.includes(i.codigo));guardar('carro',carro);
@@ -663,52 +758,54 @@ $('mVender').onclick=()=>cambiar('vender');$('mInv').onclick=()=>cambiar('invent
 
 /** Búsqueda por nombre: sirve para cajas con el código mal impreso o borrado. */
 const simple=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function encontrados(){
+  const t=simple($('texto').value.trim()).split(/\s+/);
+  return [...productos().values()].map(p=>({p,cs:cajasDe(p.codigo)})).filter(({p,cs})=>t.every(x=>simple([p.nombre,p.codigo,...cs.map(c=>c.codigo+' caja')].join(' ')).includes(x)))
+    .sort((a,b)=>a.p.nombre.localeCompare(b.p.nombre,'es'));
+}
+const botonCaja=c=>{const b=el('button',null,'lote');b.type='button';b.append(el('div',`📦 Caja de ${c.unidades}`),el('b',pesos(c.precio)));b.onclick=()=>usarTexto(c.codigo);return b};
 function hallar(){
-  const t=simple($('texto').value.trim());
-  const todos=t.length<2?[]:[...productos().keys(),...listaCajas().keys()].map(buscar).filter(Boolean);
-  const r=todos.filter(p=>t.split(/\s+/).every(x=>simple(p.nombre+' '+p.codigo).includes(x))).slice(0,8);
-  $('halladas').replaceChildren(...r.map(p=>{const li=el('li'),b=el('button',`${p.nombre} · ${pesos(p.precio)}`,'sec ancho');
-    b.onclick=()=>usarTexto(p.codigo);li.append(b);return li}));
-  return r;
+  const r=$('texto').value.trim().length<2?[]:encontrados().slice(0,8);
+  $('halladas').replaceChildren(...r.map(({p,cs})=>{const li=el('li',null,'hallada'),b=el('button',`${p.nombre} · ${pesos(p.precio)}`,'sec');
+    b.onclick=()=>usarTexto(p.codigo);li.append(b,...modo==='vender'?cs.map(botonCaja):[]);return li}));
+  return r.map(x=>x.p);
 }
 function usarTexto(codigo){$('texto').value='';hallar();$('texto').blur();recibir(codigo);pintarTarjetas();enfocar()}
 $('texto').oninput=()=>{hallar();pintarTarjetas();pintarTabla()};
-/** Productos para vender con un clic en el PC; el buscador los filtra. */
+/** Productos para vender con un clic en el PC: la tarjeta agrega una unidad y el botón de abajo, una caja. */
 function pintarTarjetas(){
   if(!pc.matches||modo!=='vender')return;
-  const t=simple($('texto').value.trim()).split(/\s+/);
-  const todos=[...productos().keys(),...listaCajas().keys()].map(buscar).filter(Boolean)
-    .filter(p=>t.every(x=>simple(p.nombre+' '+p.codigo).includes(x))).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
-  $('tarjetas').replaceChildren(...todos.map(p=>{
-    const b=el('button'),n=p.unidades?Math.floor(p.stock/p.unidades):p.stock;b.type='button';
-    b.append(verFoto(p.unidad||p.codigo,p.nombre),el('div',p.nombre),el('strong',pesos(p.precio)),...p.mayor>0?[el('span',textoMayor(p),'mayor')]:[],el('span',p.unidades?`Cajas completas: ${n}`:`Stock: ${n}`,n<=0?'bajo':''));
-    b.onclick=()=>usarTexto(p.codigo);return b}));
-  if(!todos.length)$('tarjetas').append(el('p',productos().size?'No hay productos con ese nombre.':'Todavía no hay productos.'));
+  const lleva=unidadesEnVenta(),l=encontrados();
+  $('tarjetas').replaceChildren(...l.map(({p,cs})=>{
+    const n=lleva[p.codigo],t=el('div',null,'tarjeta'+(n?' lleva':'')),b=el('button',null,'uno');b.type='button';
+    b.append(verFoto(p.codigo,p.nombre),el('div',p.nombre,'nom'),el('div',pesos(p.precio),'val'));
+    if(p.mayor>0)b.append(el('small',textoMayor(p),'mayor'));
+    b.append(el('small',p.stock>0?`Quedan ${p.stock}`:'Sin stock',faltaStock(p)?'bajo':''));
+    b.onclick=()=>usarTexto(p.codigo);t.append(b,...cs.map(botonCaja));if(n)t.append(el('div',n,'cuenta'));return t}));
+  if(!l.length)$('tarjetas').append(el('p',productos().size?'No hay productos con ese nombre.':'Todavía no hay productos.'));
 }
-/** Inventario del PC, como planilla: se ordena con los títulos, se filtra con el buscador y se edita con un clic. */
-const COLUMNAS=[['codigo','Código'],['nombre','Producto'],['precio','Menor',1],['mayor','Mayor',1],['mayorDesde','Desde',1],['stock','Stock',1],['minimo','Mínimo',1]];
+/** Inventario del PC: una fila por producto con sus tres precios. Se ordena con los títulos y se edita con un clic. */
+const COLUMNAS=[['nombre','Producto'],['precio','1 unidad'],['mayor','Por mayor'],['caja','Caja'],['stock','Stock']];
 let orden={c:'nombre',d:1};
 function pintarTabla(){
   if(!pc.matches||modo!=='inventario'||editando)return;
   const enCab=[...$('tCab').querySelectorAll('button')].indexOf(document.activeElement);
-  $('tCab').replaceChildren(...COLUMNAS.map(([c,t,num])=>{
-    const th=el('th',null,num?'num':''),activa=orden.c===c,b=el('button',t+(activa?(orden.d>0?' ▲':' ▼'):''));
+  $('tCab').replaceChildren(...COLUMNAS.map(([c,t])=>{
+    const th=el('th'),activa=orden.c===c,b=el('button',t+(activa?(orden.d>0?' ▲':' ▼'):''));
     th.setAttribute('aria-sort',activa?(orden.d>0?'ascending':'descending'):'none');
-    b.onclick=()=>{orden={c,d:activa?-orden.d:1};pintarTabla()};th.append(b);return th}));
+    b.onclick=()=>{orden={c,d:activa?-orden.d:1};pintarTabla()};th.append(b);return th}),el('th'));
   if(enCab>=0)$('tCab').querySelectorAll('button')[enCab].focus();
-  const t=simple($('texto').value.trim()).split(/\s+/),coincide=(...x)=>t.every(y=>simple(x.join(' ')).includes(y));
-  const cs=[...listaCajas().values()],ps=[...productos().values()].filter(p=>!soloReponer||faltaStock(p));
-  const {c,d}=orden,comparar=(a,b)=>d*(typeof a[c]==='string'||typeof b[c]==='string'?String(a[c]).localeCompare(String(b[c]),'es',{numeric:true}):(a[c]||0)-(b[c]||0))||a.nombre.localeCompare(b.nombre,'es');
-  const fila=(codigo,nombre,celdas,bajo,foto)=>{
-    const tr=el('tr'),td=el('td'),b=el('button',null,'prod'+(foto?'':' deCaja'));
-    if(foto)b.append(verFoto(codigo,nombre));b.append(el('div',nombre));td.append(b);
-    tr.append(el('td',codigo,'cod'),td,...celdas.map((x,i)=>el('td',x,'num'+(bajo&&i===3?' bajo':''))));
-    tr.onclick=()=>{if(!String(getSelection()))abrirProducto(codigo)};return tr};
-  const filas=ps.sort(comparar).flatMap(p=>{
-    const suyas=cs.filter(x=>x.unidad===p.codigo),r=coincide(p.nombre,p.codigo,...suyas.map(x=>x.codigo+' caja'));
-    return r?[fila(p.codigo,p.nombre,[pesos(p.precio),p.mayor>0?pesos(p.mayor):'—',p.mayorDesde||'—',p.stock,p.minimo||'—'],faltaStock(p),true),
-      ...suyas.map(x=>fila(x.codigo,`Caja de ${x.unidades}`,[pesos(x.precio),'—','—',Math.max(0,Math.floor(p.stock/x.unidades))+' cajas','—']))]:[]});
-  if(!filas.length){const tr=el('tr'),td=el('td',productos().size?'No hay productos con ese nombre o código.':'Todavía no hay productos.');td.colSpan=7;tr.append(td);filas.push(tr)}
+  const {c,d}=orden,v=x=>c==='caja'?x.cs[0]?.precio||0:x.p[c]||0;
+  const l=encontrados().filter(x=>!soloReponer||faltaStock(x.p)).sort((a,b)=>c==='nombre'?d*a.p.nombre.localeCompare(b.p.nombre,'es'):d*(v(a)-v(b))||a.p.nombre.localeCompare(b.p.nombre,'es'));
+  const celda=(...x)=>{const td=el('td');td.append(...x);return td},nada=()=>el('span','—','nada');
+  const filas=l.map(({p,cs})=>{
+    const tr=el('tr'),a=el('div',null,'prod'),n=el('div'),e=el('button','Editar','sec');n.append(el('b',p.nombre),el('small',p.codigo.startsWith('SIN-')?'Sin código':p.codigo,'cod'));n.firstChild.style.whiteSpace='normal';a.append(verFoto(p.codigo,p.nombre),n);
+    tr.append(celda(a),celda(el('b',pesos(p.precio))),
+      p.mayor>0?celda(el('b',pesos(p.mayor),'mayor'),el('small',p.mayorDesde>0?`desde ${p.mayorDesde}`:'al elegirlo')):celda(nada()),
+      cs.length?celda(...cs.flatMap(k=>[el('b',pesos(k.precio)),el('small',`trae ${k.unidades}`),...k.codigo.startsWith('CAJA-')?[]:[el('small',k.codigo,'cod')]])):celda(nada()),
+      celda(el('b',p.stock,faltaStock(p)?'bajo':''),...[enCajas(p.stock,cs[0]),p.minimo>0&&`avisa en ${p.minimo}`].filter(Boolean).map(t=>el('small',t))),celda(e));
+    tr.onclick=()=>{if(!String(getSelection()))abrirProducto(p.codigo)};return tr});
+  if(!filas.length){const tr=el('tr'),td=el('td',productos().size?'No hay productos con ese nombre o código.':'Todavía no hay productos.');td.colSpan=6;td.style.textAlign='left';tr.append(td);filas.push(tr)}
   $('tCuerpo').replaceChildren(...filas);
 }
 /* ---- Fiados ---- */
