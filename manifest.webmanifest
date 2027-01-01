@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Escáner a planilla",
-  "short_name": "Escáner",
-  "description": "Escanea códigos QR y de barra y los guarda en tu planilla de Google.",
+  "name": "Punto de venta",
+  "short_name": "Punto venta",
+  "description": "Punto de venta con escáner de códigos, inventario y fiados.",
   "lang": "es-CL",
   "start_url": "./",
   "scope": "./",

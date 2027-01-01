@@ -69,7 +69,7 @@ export function aplicar(o) {
         t.set(cli(c.id), c);
       }
       if (idCliente) {
-        if (o.accion === 'venta') t.set(mov(o.uid), {cliente: idCliente, fecha, tipo: 'Fiado', monto: o.total, items: items.map(i => ({cantidad: i.cantidad, nombre: i.nombre})), anulada: false});
+        if (o.accion === 'venta') t.set(mov(o.uid), {cliente: idCliente, clienteNombre: c.nombre, fecha, tipo: 'Fiado', monto: o.total, items: items.map(i => ({cantidad: i.cantidad, nombre: i.nombre})), anulada: false});
         else t.update(mov(o.venta), {anulada: true});
       }
       if (o.accion === 'venta') t.set(r, {fecha, pago: o.pago, paga: o.paga || 0, total: o.total, anulada: false, items,
