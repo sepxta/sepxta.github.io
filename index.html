@@ -47,7 +47,7 @@ li>.foto+div{flex:1;min-width:0}#ficha{display:flex;gap:14px;align-items:center}
 #pArchivo{position:absolute;opacity:0;width:1px;height:1px;padding:0}
 main{display:flex;flex-direction:column}main>*{flex:none}#der,#izq{display:contents}
 nav{order:0}#visor{order:1}#iniciar{order:2}#estado{order:3}#ficha{order:4}#producto{order:5}#manual{order:6}#halladas{order:7}#venta{order:8}
-#agregarP,#reponer,#traspasar,#inventario,#resumen,#ventas,#negocio,#respaldo{order:9}
+#agregarP,#reponer,#traspasar,#inventario,#resumen,#ventas,#negocio,#pruebaImp,#respaldo{order:9}
 #resumen{background:#1f252c;border-radius:12px;padding:14px;margin-bottom:8px}#resumen label{display:flex;gap:10px;align-items:center}
 #resumen input{color-scheme:dark;background:#2b323b;color:#fff}#totales div{display:flex;justify-content:space-between;padding:6px 0}#totales .t{font-size:22px;font-weight:700}
 button.peligro{background:#5a2323}
@@ -101,13 +101,15 @@ dialog::backdrop{background:rgba(8,11,15,.74);backdrop-filter:blur(3px)}
 #dAcc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}#dOk.peligro{background:#b83232}
 @media print{
   body{background:#fff;color:#000}main,dialog{display:none!important}
-  #comprobante{display:block;width:72mm;max-width:100%;font:13px/1.35 system-ui}
-  #comprobante h1{font-size:17px;margin:0;text-align:center}#comprobante p{margin:4px 0;text-align:center}
+  #comprobante{display:block;box-sizing:border-box;width:72mm;max-width:100%;padding:2mm 2mm 6mm;font:14px/1.35 system-ui;color:#000}
+  #comprobante tr,#comprobante p{break-inside:avoid}
+  #comprobante h1{font-size:19px;margin:0;text-align:center}#comprobante p{margin:4px 0;text-align:center}
   #comprobante table{width:100%;border-collapse:collapse;margin:8px 0;border-top:1px dashed #000;border-bottom:1px dashed #000}
   #comprobante td{padding:3px 0;vertical-align:top}#comprobante td:last-child{text-align:right;white-space:nowrap;padding-left:8px}
-  #comprobante .t{font-size:17px;font-weight:700}
+  #comprobante .t{font-size:20px;font-weight:700}
 }
-@page{margin:4mm}
+/* Rollo de 80 mm: la impresora trabaja con papel de 72 x 297 mm y margen 0 */
+@page{size:72mm 297mm;margin:0}
 </style></head><body>
 <form id="acceso" hidden>
   <h2>Entrar</h2><p>Se pide una sola vez en este equipo.</p>
@@ -232,6 +234,7 @@ dialog::backdrop{background:rgba(8,11,15,.74);backdrop-filter:blur(3px)}
 <div id="resumen" hidden><label>Día <input id="dia" type="date" required></label><div id="totales"></div></div>
 <ul id="ventas" hidden></ul>
 <button id="negocio" class="sec ancho" hidden></button>
+<button id="pruebaImp" class="sec ancho" hidden>🖨️ Imprimir prueba</button>
 <button id="respaldo" class="sec ancho" hidden>Descargar respaldo en Excel</button>
 </div>
 </main>
@@ -496,7 +499,7 @@ function pintar(){
     a.append(el('small',`${pesos(p.precio)} c/u`));if(p.mayor>0)a.append(el('small',textoMayor(p),'mayor'));cs.forEach(c=>a.append(el('small',`📦 Caja de ${c.unidades}: ${pesos(c.precio)}`)));
     s.append(el('b',p.stock,faltaStock(p)?'bajo':''),el('small',enCajas(p.stock,cs[0])||'en stock'));s.style.textAlign='right';
     li.onclick=()=>abrirProducto(p.codigo);li.append(verFoto(p.codigo,p.nombre),a,s);return li}));
-  $('negocio').hidden=modo!=='ventas'||!pc.matches;$('negocio').textContent='Nombre en el comprobante: '+(leerDato('negocio','')||'sin definir');
+  $('negocio').hidden=$('pruebaImp').hidden=modo!=='ventas'||!pc.matches;$('negocio').textContent='Nombre en el comprobante: '+(leerDato('negocio','')||'sin definir');
   $('tarjetas').hidden=!vender||!!editando;pintarTarjetas();pintarTabla();
   $('traspasar').hidden=!inv||!!editando||!sincronizado||m.size>0;
   pintarFiados();
@@ -1083,6 +1086,8 @@ function imprimir(v){
   c.append(el('p','Comprobante interno. No es boleta.'),el('p','¡Gracias por su compra!'));
   setTimeout(()=>window.print(),50);
 }
+// No registra ninguna venta: solo muestra cómo sale el papel
+$('pruebaImp').onclick=()=>imprimir({fecha:new Date().toISOString(),pago:'PRUEBA DE IMPRESIÓN',items:[{cantidad:2,nombre:'Producto de prueba',precio:1500},{cantidad:10,nombre:'Producto con un nombre bastante largo (caja x10)',precio:15500}]});
 $('negocio').onclick=async()=>{const n=await pedirTexto('Nombre en el comprobante',{texto:'Escribe el nombre de tu negocio:',valor:leerDato('negocio',''),placeholder:'Ej: Almacén Don Pepe'});if(n!==null){guardar('negocio',n.trim().slice(0,60));pintar()}};
 $('imprimirAuto').checked=leerDato('imprimirAuto',true);$('imprimirAuto').onchange=e=>guardar('imprimirAuto',e.target.checked);
 pc.onchange=()=>pintar();
